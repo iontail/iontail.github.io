@@ -23,10 +23,6 @@ const spread = document.querySelector(".spread");
 const clueTabs = document.querySelector(".clue-tabs");
 const spreadTemplate = document.querySelector("#spread-template");
 const pageCount = document.querySelector("#page-count");
-const recordLock = document.querySelector(".record-lock");
-const recordLockForm = recordLock.querySelector("form");
-const recordPasscode = recordLockForm.querySelector("input");
-const recordLockError = recordLockForm.querySelector(".record-lock-error");
 const viewer = document.querySelector(".viewer");
 const viewerDownload = viewer.querySelector("[data-download]");
 const viewerArt = viewer.querySelector(".viewer-art");
@@ -72,8 +68,8 @@ let investigation = investigations[0];
 const hintsPage = () => investigation.evidencePages + 1;
 const answerPage = () => hintsPage() + 1;
 const overviewPage = -1;
-const lockedRecord = 1;
-const recordPin = "0416";
+const alpineRecord = 1;
+const recordState = index => index === alpineRecord ? "open" : "closed";
 const viewedHints = new Set();
 let activePage = overviewPage;
 let activeClue;
@@ -81,7 +77,7 @@ const recordFromHash = () => records.findIndex(record => record.hash === locatio
 const initialRecord = recordFromHash();
 let desiredRecord = Math.max(0, initialRecord);
 let deskRecord = 0;
-let bookState = initialRecord === lockedRecord || location.hash === "#investigation" ? "shelf"
+let bookState = location.hash === "#investigation" ? "shelf"
   : initialRecord >= 0 ? "closed" : "entrance";
 let desiredState = bookState;
 let moving = false;
@@ -734,11 +730,10 @@ async function enterArchive() {
 function setDeskRecord(index) {
   deskRecord = index;
   investigation = investigations[index];
-  const draft = index === lockedRecord;
   deskTitle.textContent = records[index].querySelector(".spine-title").textContent;
   deskVolume.querySelector(".cover").replaceWith(jackets[index].cloneNode(true));
   deskVolume.querySelector(".book-spine").replaceChildren(records[index].querySelector(".shelf-spine").cloneNode(true));
-  deskVolume.classList.toggle("preview-volume", draft);
+  deskVolume.classList.toggle("preview-volume", index === alpineRecord);
   renderSuspects();
   reader.querySelector('[data-bookmark="hints"]').dataset.page = hintsPage();
   reader.querySelector('[data-bookmark="answer"]').dataset.page = answerPage();
@@ -971,23 +966,20 @@ async function goTo(state) {
   }
 }
 
-const catalogue = ["읽을 사건 기록을 골라보세요.", "책등을 누르면 비밀번호를 입력할 수 있어요."];
 const shelfSteps = library.querySelectorAll("[data-shelf-step]");
-const caption = library.querySelector(".shelf-caption");
 const shelfBooks = library.querySelector(".shelf-books");
 let selectedRecord = 0;
 let pointerStart;
 let suppressClickUntil = 0;
 
 function selectRecord(index) {
-  if (!catalogue[index] || index === selectedRecord) return;
+  if (!records[index] || index === selectedRecord) return;
   selectedRecord = index;
   for (const [i, record] of records.entries()) {
     record.closest(".shelf-slot").classList.toggle("is-active", i === index);
   }
   shelfSteps[0].disabled = index === 0;
-  shelfSteps[1].disabled = index === catalogue.length - 1;
-  caption.textContent = catalogue[index];
+  shelfSteps[1].disabled = index === records.length - 1;
 }
 
 shelfBooks.addEventListener("pointerdown", event => {
@@ -1034,51 +1026,13 @@ document.addEventListener("keydown", event => {
   }
 });
 
-function clearRecordLockError() {
-  recordLockError.hidden = true;
-  recordPasscode.removeAttribute("aria-invalid");
-}
-
-function requestLockedRecord() {
-  if (location.hash === records[lockedRecord].hash) {
-    history.replaceState(null, "", "#investigation");
-    goTo("shelf");
-  }
-  if (recordLock.open) return;
-  selectRecord(lockedRecord);
-  records[lockedRecord].focus({ preventScroll: true });
-  recordLockForm.reset();
-  clearRecordLockError();
-  recordLock.showModal();
-}
-
-recordLock.querySelector("[data-close-record-lock]").addEventListener("click", () => recordLock.close());
-recordPasscode.addEventListener("input", clearRecordLockError);
-recordLockForm.addEventListener("submit", event => {
-  event.preventDefault();
-  if (recordPasscode.value !== recordPin) {
-    recordPasscode.setAttribute("aria-invalid", "true");
-    recordLockError.hidden = false;
-    recordPasscode.select();
-    return;
-  }
-  recordLock.close();
-  desiredRecord = lockedRecord;
-  history.pushState(null, "", records[lockedRecord].hash);
-  goTo("open");
-});
-
 for (const [index, record] of records.entries()) {
   record.addEventListener("click", event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (index === lockedRecord) {
-      requestLockedRecord();
-      return;
-    }
     desiredRecord = index;
     history.pushState(null, "", record.hash);
-    goTo("closed");
+    goTo(recordState(index));
   });
 }
 enterButton.addEventListener("click", event => {
@@ -1097,14 +1051,9 @@ returnButton.addEventListener("click", () => {
 });
 window.addEventListener("hashchange", () => {
   const index = recordFromHash();
-  if (index === lockedRecord) {
-    requestLockedRecord();
-    return;
-  }
-  if (recordLock.open) recordLock.close();
   if (index >= 0) {
     desiredRecord = index;
-    goTo("closed");
+    goTo(recordState(index));
   } else {
     goTo(location.hash === "#investigation" ? "shelf" : "entrance");
   }
@@ -1244,4 +1193,4 @@ hintConfirm.querySelector("form").addEventListener("submit", event => {
 viewer.addEventListener("close", () => viewerArt.replaceChildren());
 if (bookState === "closed") setDeskRecord(desiredRecord);
 showStage(bookState);
-if (initialRecord === lockedRecord) requestLockedRecord();
+if (initialRecord === alpineRecord) goTo(recordState(initialRecord));
