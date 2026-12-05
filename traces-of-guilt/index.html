@@ -8,8 +8,8 @@
   <meta name="site-kind" content="gaming">
   <title>Traces of Guilt</title>
   <link rel="canonical" href="https://iontail.github.io/traces-of-guilt/">
-  <link rel="stylesheet" href="style.css?v=gyeongseong">
-  <script src="game.js?v=gyeongseong" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=gyeongseong-pin">
+  <script src="game.js?v=gyeongseong-pin" type="module"></script>
 </head>
 <body>
   <svg class="icon-definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -111,7 +111,7 @@
           </div>
 
           <div class="shelf-slot">
-            <a class="shelf-book" href="#case-03" data-record="2" aria-label="경성의 밤 열기">
+            <a class="shelf-book" href="#case-03" data-record="2" aria-label="경성의 밤 열기" aria-haspopup="dialog">
               <span class="shelf-spine spine-gyeongseong">
                 <span class="spine-number" aria-hidden="true">03</span>
                 <span class="spine-title"><span>경성의</span> <span>밤</span></span>
@@ -191,6 +191,21 @@
       </div>
     </header>
     <div class="viewer-art" id="viewer-art"></div>
+  </dialog>
+
+  <dialog class="record-lock" aria-labelledby="record-lock-title">
+    <svg class="icon" aria-hidden="true"><use href="#icon-key"/></svg>
+    <h2 id="record-lock-title">경성의 밤</h2>
+    <form method="dialog">
+      <label for="record-passcode">네 자리 비밀번호</label>
+      <input id="record-passcode" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"
+             autocomplete="off" aria-errormessage="record-lock-error" required autofocus>
+      <p id="record-lock-error" class="record-lock-error" role="alert" hidden>비밀번호가 맞지 않아요.</p>
+      <div class="record-lock-actions">
+        <button class="plate" type="button" data-close-record-lock>취소</button>
+        <button class="plate plate-primary" type="submit">책 열기</button>
+      </div>
+    </form>
   </dialog>
 
   <dialog class="hint-confirm" aria-labelledby="hint-question">

@@ -28,6 +28,10 @@ const spread = document.querySelector(".spread");
 const clueTabs = document.querySelector(".clue-tabs");
 const spreadTemplate = document.querySelector("#spread-template");
 const pageCount = document.querySelector("#page-count");
+const recordLock = document.querySelector(".record-lock");
+const recordLockForm = recordLock.querySelector("form");
+const recordPasscode = recordLockForm.querySelector("input");
+const recordLockError = recordLockForm.querySelector(".record-lock-error");
 const viewer = document.querySelector(".viewer");
 const viewerDownload = viewer.querySelector("[data-download]");
 const viewerArt = viewer.querySelector(".viewer-art");
@@ -74,6 +78,8 @@ const hintsPage = () => investigation.evidencePages + 1;
 const answerPage = () => hintsPage() + 1;
 const lastPage = () => investigation.file.answer ? answerPage() : investigation.evidencePages;
 const overviewPage = -1;
+const lockedRecord = 2;
+const recordPin = "0416";
 const recordState = index => index === 0 ? "closed" : "open";
 const viewedHints = new Set();
 let activePage = overviewPage;
@@ -82,7 +88,7 @@ const recordFromHash = () => records.findIndex(record => record.hash === locatio
 const initialRecord = recordFromHash();
 let desiredRecord = Math.max(0, initialRecord);
 let deskRecord = 0;
-let bookState = location.hash === "#investigation" ? "shelf"
+let bookState = initialRecord === lockedRecord || location.hash === "#investigation" ? "shelf"
   : initialRecord >= 0 ? "closed" : "entrance";
 let desiredState = bookState;
 let moving = false;
@@ -1037,10 +1043,48 @@ document.addEventListener("keydown", event => {
   }
 });
 
+function clearRecordLockError() {
+  recordLockError.hidden = true;
+  recordPasscode.removeAttribute("aria-invalid");
+}
+
+function requestLockedRecord() {
+  if (location.hash === records[lockedRecord].hash) {
+    history.replaceState(null, "", "#investigation");
+    goTo("shelf");
+  }
+  if (recordLock.open) return;
+  selectRecord(lockedRecord);
+  records[lockedRecord].focus({ preventScroll: true });
+  recordLockForm.reset();
+  clearRecordLockError();
+  recordLock.showModal();
+}
+
+recordLock.querySelector("[data-close-record-lock]").addEventListener("click", () => recordLock.close());
+recordPasscode.addEventListener("input", clearRecordLockError);
+recordLockForm.addEventListener("submit", event => {
+  event.preventDefault();
+  if (recordPasscode.value !== recordPin) {
+    recordPasscode.setAttribute("aria-invalid", "true");
+    recordLockError.hidden = false;
+    recordPasscode.select();
+    return;
+  }
+  recordLock.close();
+  desiredRecord = lockedRecord;
+  history.pushState(null, "", records[lockedRecord].hash);
+  goTo(recordState(lockedRecord));
+});
+
 for (const [index, record] of records.entries()) {
   record.addEventListener("click", event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (index === lockedRecord) {
+      requestLockedRecord();
+      return;
+    }
     desiredRecord = index;
     history.pushState(null, "", record.hash);
     goTo(recordState(index));
@@ -1062,6 +1106,11 @@ returnButton.addEventListener("click", () => {
 });
 window.addEventListener("hashchange", () => {
   const index = recordFromHash();
+  if (index === lockedRecord) {
+    requestLockedRecord();
+    return;
+  }
+  if (recordLock.open) recordLock.close();
   if (index >= 0) {
     desiredRecord = index;
     goTo(recordState(index));
@@ -1204,4 +1253,5 @@ hintConfirm.querySelector("form").addEventListener("submit", event => {
 viewer.addEventListener("close", () => viewerArt.replaceChildren());
 if (bookState === "closed") setDeskRecord(desiredRecord);
 showStage(bookState);
-if (initialRecord >= 0 && recordState(initialRecord) === "open") goTo("open");
+if (initialRecord === lockedRecord) requestLockedRecord();
+else if (initialRecord >= 0 && recordState(initialRecord) === "open") goTo("open");
