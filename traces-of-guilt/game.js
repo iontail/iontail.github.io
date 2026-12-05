@@ -1,5 +1,6 @@
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=gyeongseong";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -15,7 +16,11 @@ const returnButton = document.querySelector(".return");
 const closedBook = document.querySelector(".closed-book");
 const openButton = document.querySelector(".open-book");
 const deskVolume = desk.querySelector(".desk-volume");
-const jackets = [deskVolume.querySelector(".cover"), document.querySelector("#preview-cover").content.firstElementChild];
+const jackets = [
+  deskVolume.querySelector(".cover"),
+  document.querySelector("#preview-cover").content.firstElementChild,
+  document.querySelector("#gyeongseong-cover").content.firstElementChild
+];
 const closeButton = document.querySelector(".close-book");
 const reader = document.querySelector(".reader");
 const book = document.querySelector(".book");
@@ -63,13 +68,13 @@ function investigationFor(file) {
   };
 }
 
-const investigations = [investigationFor(caseFile), investigationFor(alpineLodge)];
+const investigations = [caseFile, alpineLodge, gyeongseong].map(investigationFor);
 let investigation = investigations[0];
 const hintsPage = () => investigation.evidencePages + 1;
 const answerPage = () => hintsPage() + 1;
+const lastPage = () => investigation.file.answer ? answerPage() : investigation.evidencePages;
 const overviewPage = -1;
-const alpineRecord = 1;
-const recordState = index => index === alpineRecord ? "open" : "closed";
+const recordState = index => index === 0 ? "closed" : "open";
 const viewedHints = new Set();
 let activePage = overviewPage;
 let activeClue;
@@ -258,18 +263,23 @@ function sceneArt(title, image, location) {
 function overview(left, right) {
   const { file: { title, scene }, clueLinks } = investigation;
   left.classList.add("case-intro");
-  right.classList.add("art-page");
   left.innerHTML = `<div class="case-intro-content">
     <p class="paper-kicker">${scene.period}</p>
     <h3 tabindex="-1">${title}</h3>
     ${scene.description.map(paragraph => `<p class="paper-description">${paragraph}</p>`).join("")}
-    <p class="case-objective">${scene.objective}</p>
-    <details class="overview-index"><summary>단서 목록</summary>
+    ${scene.objective ? `<p class="case-objective">${scene.objective}</p>` : ""}
+    ${clueLinks.length ? `<details class="overview-index"><summary>단서 목록</summary>
       <ol class="clue-index">${clueLinks.map(({ sheetIndex, clueNumber, action }) => `<li><button type="button" data-clue="${sheetIndex}">
         <span>${number(clueNumber)}</span><span>${action}</span></button></li>`).join("")}</ol>
-    </details></div>`;
-  right.innerHTML = `${sheetHeading(scene.title, scene.image)}
-    ${sceneArt(`${scene.title} 사건 현장`, scene.image)}`;
+    </details>` : ""}</div>`;
+  if (scene.image) {
+    right.classList.add("art-page");
+    right.innerHTML = `${sheetHeading(scene.title, scene.image)}
+      ${sceneArt(`${scene.title} 사건 현장`, scene.image)}`;
+  } else {
+    right.classList.add("draft-page");
+    right.innerHTML = '<p>사건 기록을 준비 중이에요.</p>';
+  }
 }
 
 function evidence(paper, index) {
@@ -570,10 +580,10 @@ function turnPage(outgoing, incoming, forward, nextClue) {
 
 function updateNavigation() {
   const currentPage = Math.max(0, activePage);
-  pageCount.textContent = activePage === overviewPage ? "사건 개요" : `${activePage + 1} / ${answerPage() + 1} 펼침면`;
+  pageCount.textContent = activePage === overviewPage ? "사건 개요" : `${activePage + 1} / ${lastPage() + 1} 펼침면`;
   for (const button of reader.querySelectorAll("[data-step]")) {
     const destination = activePage + Number(button.dataset.step);
-    button.disabled = destination < overviewPage || destination > answerPage();
+    button.disabled = destination < overviewPage || destination > lastPage();
   }
   clueTabs.hidden = !investigation.clueLinks.length || activePage > investigation.evidencePages;
   for (const button of reader.querySelectorAll(".bookmarks [data-page]")) {
@@ -624,7 +634,7 @@ function stepSpread(step) {
 }
 
 function showPage(page, animate = true, clue) {
-  if (page < overviewPage || page > answerPage()) return;
+  if (page < overviewPage || page > lastPage()) return;
   if (page === activePage && spread.hasChildNodes()) {
     if (clue) {
       activeClue = clue;
@@ -668,7 +678,7 @@ function showStage(stage) {
   desk.hidden = stage !== "closed";
   exitButton.hidden = stage !== "shelf";
   returnButton.hidden = stage !== "closed";
-  setAttemptClock(stage === "closed");
+  setAttemptClock(stage === "closed" && Boolean(investigation.file.answer));
   window.scrollTo(0, 0);
 }
 
@@ -733,7 +743,8 @@ function setDeskRecord(index) {
   deskTitle.textContent = records[index].querySelector(".spine-title").textContent;
   deskVolume.querySelector(".cover").replaceWith(jackets[index].cloneNode(true));
   deskVolume.querySelector(".book-spine").replaceChildren(records[index].querySelector(".shelf-spine").cloneNode(true));
-  deskVolume.classList.toggle("preview-volume", index === alpineRecord);
+  deskVolume.classList.toggle("preview-volume", investigation.file === alpineLodge);
+  reader.querySelector(".bookmarks").hidden = !investigation.file.answer;
   renderSuspects();
   reader.querySelector('[data-bookmark="hints"]').dataset.page = hintsPage();
   reader.querySelector('[data-bookmark="answer"]').dataset.page = answerPage();
@@ -1113,8 +1124,8 @@ viewerScale.addEventListener("click", () => setViewerScale(!viewerArt.classList.
 function renderSuspects() {
   const { answer, suspects } = investigation.file;
   suspectPicker.classList.toggle("alpine-suspect-picker", investigation.file === alpineLodge);
-  suspectForm.querySelector("#suspect-prompt").textContent = answer.question;
-  suspectForm.querySelector(".suspect-practice").hidden = !answer.practice;
+  suspectForm.querySelector("#suspect-prompt").textContent = answer?.question ?? "";
+  suspectForm.querySelector(".suspect-practice").hidden = !answer?.practice;
   suspectLineup.innerHTML = suspects.map(suspect => `
     <label class="suspect-card">
       <input type="radio" name="suspect" value="${suspect.id}" required>
@@ -1193,4 +1204,4 @@ hintConfirm.querySelector("form").addEventListener("submit", event => {
 viewer.addEventListener("close", () => viewerArt.replaceChildren());
 if (bookState === "closed") setDeskRecord(desiredRecord);
 showStage(bookState);
-if (initialRecord === alpineRecord) goTo(recordState(initialRecord));
+if (initialRecord >= 0 && recordState(initialRecord) === "open") goTo("open");
