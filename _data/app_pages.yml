@@ -6,8 +6,8 @@
 
 - title: "DollyCue · 화면 녹화와 편집"
   short_title: "DollyCue"
-  description: "Mac 화면을 녹화하고, 클릭 기반 확대와 재생 속도를 타임라인에서 다듬어 시연 영상으로 저장해요."
-  image: /dollycue/assets/icon.png
+  description: "Mac 화면을 녹화하고 컷과 클릭 기반 확대를 편집해 원하는 화면 비율로 저장해요."
+  image: /dollycue/assets/icon.png?v=0.2.4
   url: /dollycue/
 
 - title: "Traces of Guilt"
