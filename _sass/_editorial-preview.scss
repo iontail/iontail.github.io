@@ -1,12 +1,12 @@
 // A publication-style setting shared by the portfolio and the research article.
 .layout-portfolio, .reading-page {
-  --measure: min(88%, var(--column-limit, 752px));
+  --measure: var(--portfolio-width);
   --type-reading: Charter, Georgia, "Times New Roman", serif;
   --type-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --type-meta: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --body-size: clamp(15px, 1.6vw, 16px);
-  --summary-size: clamp(13px, 1.4vw, 14px);
-  --section-size: clamp(23px, 2.6vw, 30px);
+  --body-size: 1rem;
+  --summary-size: .9rem;
+  --section-size: clamp(1.65rem, 3vw, 2.25rem);
   --sheet: #fcfcfa;
   --panel: #f5f4ef;
   --text: #211e1b;
@@ -43,12 +43,11 @@
 }
 .layout-portfolio {
   #main, .masthead__inner-wrap { width: var(--measure); }
-  .masthead__inner-wrap { padding-block: 4px; }
-  .masthead__brand { font: 600 15px var(--type-ui); }
+  .masthead__brand { font: 600 1.05rem var(--type-ui); }
   .masthead__brand[aria-current] { text-decoration-color: currentColor; }
-  .masthead__nav { font: 500 13px var(--type-ui); }
+  .masthead__nav { font: 500 .84rem var(--type-ui); }
   .portfolio-intro {
-    grid-template-columns: minmax(0, max-content) clamp(128px, 15vw, 180px);
+    grid-template-columns: minmax(0, max-content) clamp(132px, 23vw, 320px);
     grid-template-areas: "intro portrait";
     justify-content: start;
     gap: clamp(14px, 2vw, 22px);
@@ -56,34 +55,33 @@
   }
   .portfolio-intro__text { grid-area: intro; }
   .portfolio-intro h1 {
-    color: var(--text); font: 500 clamp(34px, 4.3vw, 52px)/1.06 var(--type-reading);
+    color: var(--text); font: 500 clamp(2.6rem, 5.4vw, 4rem)/1.06 var(--type-reading);
     letter-spacing: -.045em; margin: 0 0 10px;
   }
   .portfolio-portrait { grid-area: portrait; width: 100%; padding: 0; }
   .portfolio-portrait::before { display: none; }
   .portfolio-portrait img { aspect-ratio: 1; border-radius: 2px; }
-  .page__content .portfolio-bio, .portfolio-project h3 + p {
-    font: 400 var(--summary-size)/1.5 var(--type-ui);
+  .page__content .portfolio-bio {
+    max-width: 52ch; color: var(--text); font: 400 var(--body-size)/1.5 var(--type-ui);
   }
-  .page__content .portfolio-bio { max-width: 52ch; color: var(--text); }
   .portfolio-interests {
     margin-block-start: 14px;
     padding-inline-start: 12px;
     border-inline-start: 2px solid var(--coral);
 
-    h2 { margin: 0 0 5px; color: var(--accent); font: 600 13px/1.4 var(--type-ui); }
+    h2 { margin: 0 0 5px; color: var(--accent); font: 600 .88rem/1.4 var(--type-ui); }
     ul {
       display: flex; flex-wrap: wrap; gap: 4px 16px;
       margin: 0; padding: 0; list-style: none;
     }
-    li { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text); font: 400 12px/1.5 var(--type-ui); }
-    i { color: var(--accent); font-size: 13px; }
+    li { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--text); font: 400 .84rem/1.5 var(--type-ui); }
+    i { color: var(--accent); font-size: 1em; }
   }
   .portfolio-contact, .portfolio-project__links { gap: 7px; }
   .portfolio-contact { margin-top: 12px; }
   .portfolio-links a {
-    min-height: 32px; padding: 5px 11px; gap: 6px; border-radius: 99px; border: 1px solid var(--line);
-    color: var(--accent); font: 550 12px/1.2 var(--type-ui); background: var(--sheet); text-decoration: none;
+    min-height: 2.25rem; padding: 5px 12px; gap: 6px; border-radius: 99px; border: 1px solid var(--line);
+    color: var(--accent); font: 550 .82rem/1.2 var(--type-ui); background: var(--sheet); text-decoration: none;
   }
   .portfolio-links a:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
   .portfolio-contact .portfolio-contact__cv { color: var(--portfolio-on-accent); background: var(--accent); border-color: var(--accent); }
@@ -99,10 +97,10 @@
     content: ""; width: 3rem; height: 1px; background: var(--accent); opacity: .65;
   }
   .portfolio-project {
-    grid-template-columns: clamp(80px, 28%, 204px) minmax(0, 1fr);
+    grid-template-columns: clamp(80px, 28%, 282px) minmax(0, 1fr);
     grid-template-areas: "figure meta" "figure copy";
     column-gap: clamp(12px, 3vw, 30px); row-gap: 4px;
-    padding: clamp(14px, 1.3vw, 18px) 0;
+    padding: clamp(14px, 1.6vw, 23px) 0;
     scroll-margin-top: 72px; border-top: 0; border-bottom: 1px solid var(--line);
   }
   .paper-figure {
@@ -112,27 +110,27 @@
   .paper-figure img { display: block; width: 100%; height: auto; }
   .portfolio-project__meta { grid-area: meta; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; padding: 0; }
   .portfolio-project__meta p, .portfolio-entry .portfolio-date {
-    font: 11px/1.4 var(--type-meta); color: var(--soft); margin: 0;
+    font: .76rem/1.4 var(--type-meta); color: var(--soft); margin: 0;
   }
   .portfolio-project__meta .portfolio-date { color: var(--accent); }
   .portfolio-project > div:last-child { grid-area: copy; }
   .portfolio-project h3, .portfolio-entry h3, .page__content .project-card h2 {
-    font: 550 clamp(17px,1.75vw,21px)/1.27 var(--type-reading); letter-spacing: -.018em;
+    font: 550 clamp(1.12rem, 2vw, 1.5rem)/1.27 var(--type-reading); letter-spacing: -.018em;
   }
-  .portfolio-project h3, .portfolio-entry h3 { font-size: clamp(16px, 1.7vw, 17px); }
+  .portfolio-project h3, .portfolio-entry h3 { font-size: 1.08rem; }
   .portfolio-project h3 { max-width: 46ch; margin-bottom: 0; text-wrap: pretty; }
   .portfolio-project h3 + p {
-    max-width: 60ch; margin: 4px 0 0; color: var(--soft); font-size: 12px;
+    max-width: 60ch; margin: 4px 0 0; color: var(--soft); font: 400 var(--summary-size)/1.5 var(--type-ui);
   }
   .portfolio-project__links { margin-top: 8px; }
   .portfolio-background { padding-top: 0; border: 0; gap: 32px 7%; }
-  .portfolio-background h2 { font-size: clamp(20px, 2.2vw, 25px); }
+  .portfolio-background h2 { font-size: clamp(1.4rem, 2.5vw, 1.75rem); }
   .portfolio-entry h3 { margin-block: 4px; }
   .portfolio-entry h3 + p { font-size: var(--summary-size); }
   .portfolio-timeline { --timeline-mark-size: 43px; }
   .portfolio-timeline__mark { padding: 4px; }
   .projects-page { padding-top: clamp(36px,6vw,75px); }
-  .projects-page .page__title { font-size: clamp(30px, 3.8vw, 42px); margin-bottom: 24px; }
+  .projects-page .page__title { margin-bottom: 24px; }
   .portfolio-card__surface { border-radius: 4px; }
   .page__content .project-card { padding: clamp(15px,2.3vw,25px); }
   .project-page-list:has(.portfolio-card:nth-child(2)) {
@@ -141,13 +139,13 @@
     .project-card__media { border-radius: 0; border-bottom: 1px solid var(--line); aspect-ratio: 1.7; min-height: 0; }
     .project-card__image { width: 100%; height: 100%; object-fit: cover; }
     .project-card__text { padding: 16px 18px 20px; }
-    h2 { font-family: var(--type-ui); font-weight: 650; font-size: 16px; }
+    h2 { font-family: var(--type-ui); font-weight: 650; font-size: 1.08rem; }
   }
-  .project-card p, .publication-list__empty { font-size: var(--summary-size); }
+  .project-card p, .publication-list__empty { font-size: var(--body-size); }
 }
 
 .reading-page {
-  --column-limit: 800px;
+  --measure: min(calc(100% - 2rem), 1040px);
   padding: 0; color-scheme: light; --global-link-color: var(--accent);
   #main { width: var(--measure); margin: 0 auto; max-width: none; padding: 0; animation: none; }
   .kosum-page { float: none; margin: 0; width: 100%; max-width: none; padding: 0; color: var(--text); }
@@ -192,8 +190,8 @@
   .kosum-links a:hover { border-color: var(--accent); background: var(--accent-light); }
   .kosum-links img.hf-badge { width: 13px; height: 13px; }
   .kosum-abstract, .kosum-section {
-    --section-size: clamp(20px, 2vw, 24px);
-    --body-size: 14px;
+    --section-size: 1.56rem;
+    --body-size: .9rem;
     font-size: var(--body-size);
     width: 100%; min-width: 0; margin: 0; padding: clamp(28px,3.6vw,46px) 0; border: 0; border-radius: 0;
     background: transparent; scroll-margin-top: 62px;
@@ -207,7 +205,7 @@
     max-width: 70ch; padding: 0; border: 0; background: none; margin: 0 0 14px; color: var(--text);
     font: 400 var(--body-size)/1.6 var(--type-reading); overflow-wrap: anywhere;
   }
-  .kosum-abstract p:first-of-type { font-size: 15px; line-height: 1.55; }
+  .kosum-abstract p:first-of-type { font-size: 1rem; line-height: 1.55; }
   .kosum-pipeline {
     margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel);
   }
@@ -308,7 +306,6 @@
 @media (max-width: 600px) {
   .layout-portfolio {
     .masthead__inner-wrap { gap: 0 16px; }
-    .masthead__nav { font-size: 12px; }
     .portfolio-intro {
       grid-template-columns: minmax(0, max-content) clamp(76px, 20vw, 104px);
       grid-template-areas: "name portrait" "bio portrait" "interests interests" "links links"; gap: 10px 8px;
