@@ -32,13 +32,7 @@ redirect_from:
 </section>
 
 <section class="portfolio-section portfolio-projects" aria-labelledby="projects">
-  <div class="portfolio-projects__index">
-    <h2 id="projects">Projects</h2>
-    <nav class="portfolio-projects__years" aria-label="Projects by year">
-      <a href="#p6">2026</a>
-      <a href="#p4">2025</a>
-    </nav>
-  </div>
+  <h2 id="projects">Projects</h2>
   <div class="portfolio-projects__list">
     <article class="portfolio-project" id="p6">
       <div class="paper-figure"><img src="/assets/media/portfolio/FARO.webp" width="796" height="480" alt="Evidence routing in FARO" loading="lazy"></div>
