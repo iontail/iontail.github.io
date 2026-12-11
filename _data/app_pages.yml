@@ -1,17 +1,17 @@
 - title: "Pagecove · PDF 논문 읽기"
   short_title: "Pagecove"
   description: "원문과 한국어 번역을 나란히 읽고, Zotero에서 논문을 불러와 AI에 질문할 수 있는 Mac 앱."
-  image: /pagecove/assets/icon.png
+  image: /pagecove/assets/reader.png
   url: /pagecove/
 
 - title: "DollyCue · 화면 녹화와 편집"
   short_title: "DollyCue"
   description: "Mac 화면을 녹화하고 컷과 클릭 기반 확대를 편집해 원하는 화면 비율로 저장해요."
-  image: /dollycue/assets/icon.png?v=0.2.4
+  image: /dollycue/assets/editor.jpg
   url: /dollycue/
 
 - title: "Traces of Guilt"
   short_title: "Traces of Guilt"
   description: "사건 현장을 둘러보고 물건에 남은 단서를 모아 범인을 찾는 웹 추리 게임."
-  image: /traces-of-guilt/recording-room.svg
+  image: /traces-of-guilt/archive-room-lit.jpg
   url: /traces-of-guilt/

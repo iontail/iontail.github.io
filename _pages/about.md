@@ -12,7 +12,14 @@ redirect_from:
 <section class="portfolio-intro" aria-labelledby="profile-name">
   <div class="portfolio-intro__text">
     <h1 id="profile-name">Chanhee Lee</h1>
-    <p class="portfolio-bio">I'm an undergraduate student interested in video understanding and multimodal learning, with a focus on spatiotemporal and multimodal representations for video summarization.</p>
+    <p class="portfolio-bio">I’m an undergraduate student interested in video understanding, particularly <strong>video summarization</strong>. Moreover, my current research in generative modeling focuses on <strong>world action models</strong> (WAM) based on video generation.</p>
+    <section class="portfolio-interests" aria-labelledby="research-interests">
+      <h2 id="research-interests">Research Interest</h2>
+      <ul role="list">
+        <li><i class="fa-solid fa-film" aria-hidden="true"></i> Video Summarization</li>
+        <li><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> World Action Model</li>
+      </ul>
+    </section>
     <div class="portfolio-links portfolio-contact">
       <a class="portfolio-contact__cv" href="/files/cv.pdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> View CV</a>
       <a href="mailto:{{ site.author.email }}"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Email</a>
@@ -28,13 +35,14 @@ redirect_from:
   <h2 id="projects">Projects</h2>
   <div class="portfolio-projects__list">
     <article class="portfolio-project" id="p6">
+      <div class="paper-figure"><img src="/assets/media/portfolio/FARO.webp" width="796" height="480" alt="Evidence routing in FARO" loading="lazy"></div>
       <div class="portfolio-project__meta">
         <p class="portfolio-date">May 2026 – Jun. 2026</p>
         <p>Course Project</p>
       </div>
       <div>
         <h3>Well Begun Is Half Solved: Future-Aware Route Optimization for Long Narrative Question Answering</h3>
-        <p>Proposed FARO, an inference-time framework that commits to a future-aware evidence route before final answer generation for long narrative question answering.</p>
+        <p>Plans an evidence route before answering questions about long narratives.</p>
         <div class="portfolio-links portfolio-project__links">
           <a href="/files/FARO.pdf" aria-label="FARO report"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Report</a>
           <a href="https://github.com/Bellissimo-AI/FARO" aria-label="FARO code"><i class="fa-brands fa-github" aria-hidden="true"></i> Code</a>
@@ -42,13 +50,14 @@ redirect_from:
       </div>
     </article>
     <article class="portfolio-project" id="p5">
+      <div class="paper-figure"><img src="/assets/media/images/kosum_pipeline.png" width="1840" height="748" alt="Multimodal editing guidance pipeline in KoSum" loading="lazy"></div>
       <div class="portfolio-project__meta">
         <p class="portfolio-date">Mar. 2026 – Jun. 2026</p>
         <p>Course (Capstone) Project</p>
       </div>
       <div>
         <h3>Beyond Highlight Detection: Most-Replayed Driven Multimodal Analysis of Korean YouTube Videos for Highlight Editing Guidance</h3>
-        <p>Built a most-replayed driven multimodal analysis pipeline for Korean YouTube videos and generated category-aware highlight editing guidance.</p>
+        <p>Uses replay patterns and multimodal cues to guide highlight editing in Korean YouTube videos.</p>
         <div class="portfolio-links portfolio-project__links">
           <a href="/kosum/" aria-label="KoSum project page"><i class="fa-solid fa-display" aria-hidden="true"></i> Project Page</a>
           <a href="/files/KoSum_report.pdf?v=20260614" aria-label="KoSum report"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Report</a>
@@ -58,13 +67,14 @@ redirect_from:
       </div>
     </article>
     <article class="portfolio-project" id="p4">
+      <div class="paper-figure"><img src="/assets/media/portfolio/Rethinking.webp" width="994" height="468" alt="Two examples comparing the original image, diffusion generation, DiffuseMix, and the proposed blending method" loading="lazy"></div>
       <div class="portfolio-project__meta">
         <p class="portfolio-date">Oct. 2025 – Nov. 2025</p>
         <p>Course Project</p>
       </div>
       <div>
         <h3>Rethinking Diffusion-Based Augmentation: Why Single Prompt Fails</h3>
-        <p>Conducted a controlled study on single-prompt diffusion-based augmentation and its impact on generalization.</p>
+        <p>Tests how using a single prompt to generate training images affects generalization.</p>
         <div class="portfolio-links portfolio-project__links">
           <a href="/files/Rethinking.pdf" aria-label="Rethinking Diffusion-Based Augmentation report"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Report</a>
           <a href="https://github.com/iontail/gdl_term" aria-label="Rethinking Diffusion-Based Augmentation code"><i class="fa-brands fa-github" aria-hidden="true"></i> Code</a>
@@ -72,13 +82,14 @@ redirect_from:
       </div>
     </article>
     <article class="portfolio-project" id="p3">
+      <div class="paper-figure"><img src="/assets/media/portfolio/N_TIDE.webp" width="800" height="326" alt="N-TIDE model architecture" loading="lazy"></div>
       <div class="portfolio-project__meta">
         <p class="portfolio-date">May 2025 – Jun. 2025</p>
         <p>Course Project</p>
       </div>
       <div>
         <h3>N-TIDE: Debiasing Unimodal Vision Models via Neutral Text Inversion with CLIP</h3>
-        <p>Developed a CLIP-guided two-stage framework to distill debiased semantic representations into a unimodal vision model.</p>
+        <p>Uses neutral text inversion with CLIP to reduce bias in vision models.</p>
         <div class="portfolio-links portfolio-project__links">
           <a href="/files/N_TIDE.pdf" aria-label="N-TIDE report"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Report</a>
           <a href="https://github.com/iontail/N-TIDE" aria-label="N-TIDE code"><i class="fa-brands fa-github" aria-hidden="true"></i> Code</a>
@@ -86,13 +97,14 @@ redirect_from:
       </div>
     </article>
     <article class="portfolio-project" id="p2">
+      <div class="paper-figure"><img src="/assets/media/portfolio/BRNet.webp" width="800" height="279" alt="Day-to-night detection architecture in BRNet" loading="lazy"></div>
       <div class="portfolio-project__meta">
         <p class="portfolio-date">Mar. 2025 – Jun. 2025</p>
         <p>Undergraduate Research Program</p>
       </div>
       <div>
         <h3>BRNet: Bio-Receptor Networks for Object Detection with Zero-Shot Domain Adaptation</h3>
-        <p>Proposed and validated a biologically inspired luminance-adaptive detection framework for zero-shot day-to-night adaptation.</p>
+        <p>Uses luminance cues to adapt an object detector from daytime to nighttime scenes.</p>
         <div class="portfolio-links portfolio-project__links">
           <a href="/files/BRNet.pdf" aria-label="BRNet report"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Report</a>
           <a href="https://github.com/iontail/BRNet" aria-label="BRNet code"><i class="fa-brands fa-github" aria-hidden="true"></i> Code</a>
@@ -100,13 +112,14 @@ redirect_from:
       </div>
     </article>
     <article class="portfolio-project" id="p1">
+      <div class="paper-figure"><img src="/assets/media/portfolio/CoReaP.webp" width="800" height="320" alt="Image inpainting architecture in CoReaP" loading="lazy"></div>
       <div class="portfolio-project__meta">
         <p class="portfolio-date">Jan. 2025 – Mar. 2025</p>
         <p>AI Research Competition</p>
       </div>
       <div>
         <h3>CoReaP: Collaborative Reconstruction with Assistive Priors</h3>
-        <p>Proposed a frequency-guided two-path transformer architecture for structured and detail-preserving image inpainting.</p>
+        <p>Reconstructs missing image regions with separate paths for structure and fine detail.</p>
         <div class="portfolio-links portfolio-project__links">
           <a href="/files/CoReaP.pdf" aria-label="CoReaP report"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Report</a>
           <a href="https://github.com/rkdrn79/CoReaP" aria-label="CoReaP code"><i class="fa-brands fa-github" aria-hidden="true"></i> Code</a>

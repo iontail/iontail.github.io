@@ -1,3 +1,6 @@
+{% if page.page_class == "home-page" or page.page_class == "projects-page" or page.reading_page %}
+  <script defer src="{{ '/assets/js/scroll-entry.js' | relative_url }}"></script>
+{% endif %}
 <script type="module" src="{{ base_path }}/assets/js/main.min.js"></script>
 
 {% include analytics.html %}

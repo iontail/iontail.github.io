@@ -13,6 +13,8 @@ layout: compress
 
   {% if page.page_class == "home-page" or page.page_class == "projects-page" %}
     <body class="layout-portfolio">
+  {% elsif page.reading_page %}
+    <body class="reading-page">
   {% elsif page.hide_masthead == true %}
     <body class="layout-no-masthead">
   {% else %}
@@ -20,9 +22,11 @@ layout: compress
   {% endif %}
 
     {% include browser-upgrade.html %}
-    {% unless page.hide_masthead == true %}
+    {% if page.reading_page %}
+      {% include kosum-masthead.html %}
+    {% elsif page.hide_masthead != true %}
       {% include masthead.html %}
-    {% endunless %}
+    {% endif %}
 
     {{ content }}
 

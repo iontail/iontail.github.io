@@ -6,16 +6,20 @@ hide_title: true
 page_class: project-detail-page kosum-page
 author_profile: false
 hide_masthead: true
+reading_page: true
 hide_footer: true
 ---
 
 <section class="kosum-hero">
+  <div class="study-title">
   <h1><span>KoSum</span></h1>
   <h2 class="kosum-title">Beyond Highlight Detection: Most-Replayed Driven Multimodal Analysis of Korean YouTube Videos for Highlight Editing Guidance</h2>
   <p class="kosum-venue">2026 Spring DSC3028 Capstone Project</p>
 
+  </div>
+  <div class="study-byline">
   <p class="kosum-authors">
-    Chanhee Lee<sup>*†</sup>, Jinho Jang<sup>*</sup>, Sungjun Ha, Jinwoong Jung
+    <span>Chanhee Lee<sup>*†</sup></span>, <span>Jinho Jang<sup>*</sup></span>, <span>Sungjun Ha</span>, <span>Jinwoong Jung</span>
   </p>
   <p class="kosum-affiliations">
     Applied Artificial Intelligence, Sungkyunkwan University
@@ -42,30 +46,32 @@ hide_footer: true
       <span>BibTex</span>
     </a>
   </div>
+  </div>
 </section>
 
-<aside class="kosum-section-nav" aria-label="Current section">
-  <a href="#abstract" class="is-active">Abstract</a>
-  <a href="#pipeline">Pipeline</a>
-  <a href="#demo">Demo</a>
-  <a href="#overview">Overview</a>
-  <a href="#statistics">Statistics</a>
-  <a href="#evaluation">Evaluation</a>
-  <a href="#citation">Citation</a>
-</aside>
 
+
+<div class="study-opening">
 <section class="kosum-abstract" id="abstract" aria-label="Abstract">
   <h2>Abstract</h2>
   <p>
-    This project proposes a framework for practical video editing guidance. Existing highlight detection and video summarization models remain limited for real-world editing, where creators need actionable guidance rather than simple cut-based automation. We construct <strong>KoSum</strong>, a Korean YouTube benchmark for video summarization, consisting of recent videos from 2024 to 2026 collected through a structured protocol across 14 fine-grained content categories (e.g., entertainment and cooking) and annotated with triple-modality signals (e.g., visual, audio, and text) and Most-Replayed signals. Using a triple-modality model, we analyze highlight regions through modality attention patterns and feature-level statistics, capturing editing-related multimodal cues (e.g., shot transitions, motion dynamics, subtitle density, and audio novelty). Based on these analyses, we propose a <strong>data-analysis-conditioned prompting framework</strong> that augments user prompts with category-specific and statistically grounded editing cues. The proposed framework outperforms the baseline by <strong>95 points</strong> in total score and <strong>3.17 points</strong> in average score, demonstrating strong effectiveness in generating practical and structured editing guidelines. Our framework connects viewer engagement signals, multimodal analysis, and practical editing support for real-world creators. The project page is available at <a href="https://iontail.github.io/kosum/">https://iontail.github.io/kosum/</a>.
+    This project proposes a framework for practical video editing guidance. Existing highlight detection and video summarization models remain limited for real-world editing, where creators need actionable guidance rather than simple cut-based automation.
+  </p>
+  <p>
+    We construct <strong>KoSum</strong>, a Korean YouTube benchmark for video summarization, consisting of recent videos from 2024 to 2026 collected through a structured protocol across 14 fine-grained content categories (e.g., entertainment and cooking) and annotated with triple-modality signals (e.g., visual, audio, and text) and Most-Replayed signals. Using a triple-modality model, we analyze highlight regions through modality attention patterns and feature-level statistics, capturing editing-related multimodal cues (e.g., shot transitions, motion dynamics, subtitle density, and audio novelty).
+  </p>
+  <p>
+    Based on these analyses, we propose a <strong>data-analysis-conditioned prompting framework</strong> that augments user prompts with category-specific and statistically grounded editing cues. The proposed framework outperforms the baseline by <strong>95 points</strong> in total score and <strong>3.17 points</strong> in average score, demonstrating strong effectiveness in generating practical and structured editing guidelines. Our framework connects viewer engagement signals, multimodal analysis, and practical editing support for real-world creators. The project page is available at <a href="https://iontail.github.io/kosum/">https://iontail.github.io/kosum/</a>.
   </p>
 </section>
 
 <section class="kosum-section kosum-section--pipeline" id="pipeline">
+  <div class="study-plate">
   <h2>Overall Pipeline</h2>
   <figure class="kosum-pipeline">
     <div class="kosum-pipeline-toolbar" aria-label="Pipeline figure controls">
       <span>Scroll to zoom</span>
+      <a href="/assets/media/images/kosum_pipeline.png" target="_blank" rel="noopener">Full figure ↗</a>
     </div>
     <div class="kosum-pipeline-viewport" id="kosum-pipeline-viewport">
       <img id="kosum-pipeline-image" src="/assets/media/images/kosum_pipeline.png" alt="KoSum framework pipeline">
@@ -74,7 +80,10 @@ hide_footer: true
       KoSum uses YouTube videos and Most-Replayed signals to train a triple-modality model, analyze highlight regions, and generate category-aware editing guidelines with an LLM.
     </figcaption>
   </figure>
+  </div>
 </section>
+
+</div>
 
 <section class="kosum-section kosum-section--demo" id="demo">
   <h2>Demo</h2>
@@ -273,28 +282,55 @@ hide_footer: true
     }
 
     function initSectionNav() {
-      const nav = document.querySelector(".kosum-section-nav");
-      if (!nav) return;
-      const links = Array.from(nav.querySelectorAll("a"));
-      const sections = links
-        .map((link) => document.querySelector(link.getAttribute("href")))
-        .filter(Boolean);
-      if (!sections.length) return;
+      const menu = document.querySelector(".section-menu");
+      const links = Array.from(menu.querySelectorAll("nav a"));
+      const sections = links.map(link => document.querySelector(link.hash));
+      const compact = matchMedia("(max-width: 760px)");
+      const bar = menu.closest("header");
 
-      const observer = new IntersectionObserver((entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!visible) return;
-        links.forEach((link) => {
-          link.classList.toggle("is-active", link.getAttribute("href") === "#" + visible.target.id);
-        });
-      }, {
-        rootMargin: "-22% 0px -58% 0px",
-        threshold: [0.08, 0.18, 0.32]
+      function resizeMenu() {
+        menu.open = !compact.matches;
+      }
+      resizeMenu();
+      compact.addEventListener("change", resizeMenu);
+      menu.addEventListener("click", event => {
+        if (compact.matches && event.target.closest("a")) menu.open = false;
+      });
+      document.addEventListener("pointerdown", event => {
+        if (compact.matches && !menu.contains(event.target)) menu.open = false;
+      });
+      menu.addEventListener("keydown", event => {
+        if (event.key === "Escape" && compact.matches) {
+          menu.open = false;
+          menu.querySelector("summary").focus();
+        }
       });
 
-      sections.forEach((section) => observer.observe(section));
+      let frame = 0;
+      function markSection() {
+        frame = 0;
+        const edge = bar.getBoundingClientRect().bottom + Math.min(160, innerHeight * 0.18);
+        const tops = sections.map(section => Math.round(section.getBoundingClientRect().top));
+        let selected = 0;
+        for (let i = 1; i < links.length; i++) {
+          if (tops[i] > edge) continue;
+          if (tops[i] !== tops[selected] || links[i].hash === location.hash) selected = i;
+        }
+        if (Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight) selected = links.length - 1;
+        links.forEach((link, i) => {
+          link.classList.toggle("is-active", i === selected);
+          if (i === selected) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+      }
+      function queueUpdate() {
+        if (!frame) frame = requestAnimationFrame(markSection);
+      }
+      window.addEventListener("scroll", queueUpdate, { passive: true });
+      window.addEventListener("hashchange", queueUpdate);
+      window.addEventListener("resize", queueUpdate);
+      window.addEventListener("load", queueUpdate);
+      markSection();
     }
 
     function initPipelineZoom() {
@@ -538,27 +574,27 @@ hide_footer: true
       if (!target) return;
 
       const majorCategories = [
-        { label: "Sports", value: 150, color: "#4E79A7" },
-        { label: "Narrative", value: 150, color: "#E15759" },
-        { label: "Lifestyle", value: 100, color: "#59A14F" },
-        { label: "Education", value: 100, color: "#B07AA1" },
-        { label: "Entertainment", value: 200, color: "#F28E2B" }
+        { label: "Sports", value: 150, color: "#b25437" },
+        { label: "Narrative", value: 150, color: "#ac4054" },
+        { label: "Lifestyle", value: 100, color: "#88644e" },
+        { label: "Education", value: 100, color: "#926878" },
+        { label: "Entertainment", value: 200, color: "#ba733c" }
       ];
       const subcategories = [
-        { label: "Football", value: 50, color: "#2F5F8F", major: "Sports" },
-        { label: "Baseball", value: 50, color: "#4E79A7", major: "Sports" },
-        { label: "Basketball", value: 50, color: "#8AB6D6", major: "Sports" },
-        { label: "Action", value: 50, color: "#B83A3A", major: "Narrative" },
-        { label: "Romance", value: 50, color: "#E15759", major: "Narrative" },
-        { label: "Animation", value: 50, color: "#F2A2A2", major: "Narrative" },
-        { label: "Vlog", value: 50, color: "#3B7F3B", major: "Lifestyle" },
-        { label: "Review", value: 50, color: "#59A14F", major: "Lifestyle" },
-        { label: "Lecture", value: 50, color: "#7B5A8E", major: "Education" },
-        { label: "Knowledge", value: 50, color: "#B07AA1", major: "Education" },
-        { label: "Cooking", value: 50, color: "#C96B00", major: "Entertainment" },
-        { label: "Job Experience", value: 50, color: "#F28E2B", major: "Entertainment" },
-        { label: "Sketch Comedy", value: 50, color: "#F6B66B", major: "Entertainment" },
-        { label: "Talk", value: 50, color: "#FFD08A", major: "Entertainment" }
+        { label: "Football", value: 50, color: "#82402d", major: "Sports" },
+        { label: "Baseball", value: 50, color: "#b25437", major: "Sports" },
+        { label: "Basketball", value: 50, color: "#df9479", major: "Sports" },
+        { label: "Action", value: 50, color: "#833347", major: "Narrative" },
+        { label: "Romance", value: 50, color: "#ac4054", major: "Narrative" },
+        { label: "Animation", value: 50, color: "#d77d85", major: "Narrative" },
+        { label: "Vlog", value: 50, color: "#684a3c", major: "Lifestyle" },
+        { label: "Review", value: 50, color: "#88644e", major: "Lifestyle" },
+        { label: "Lecture", value: 50, color: "#614957", major: "Education" },
+        { label: "Knowledge", value: 50, color: "#926878", major: "Education" },
+        { label: "Cooking", value: 50, color: "#965325", major: "Entertainment" },
+        { label: "Job Experience", value: 50, color: "#ba733c", major: "Entertainment" },
+        { label: "Sketch Comedy", value: 50, color: "#d69361", major: "Entertainment" },
+        { label: "Talk", value: 50, color: "#eebb91", major: "Entertainment" }
       ];
 
       target.innerHTML = "";
