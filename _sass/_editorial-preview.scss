@@ -50,7 +50,7 @@
     grid-template-columns: minmax(0, max-content) clamp(132px, 23vw, 320px);
     grid-template-areas: "intro portrait";
     justify-content: start;
-    gap: clamp(14px, 2vw, 22px);
+    gap: clamp(14px, calc(8vw - 48px), 48px);
     padding-block: clamp(22px, 3vw, 40px) clamp(18px, 2.2vw, 28px);
   }
   .portfolio-intro__text { grid-area: intro; }
@@ -89,6 +89,7 @@
   .portfolio-links i { font-size: 12px; }
   .portfolio-project__links img { width: 13px; height: 13px; }
   .portfolio-projects { display: block; padding: 0 0 clamp(38px,5vw,70px); }
+  .portfolio-projects__list { margin-inline-start: clamp(0px, calc(50% - 25rem), 7rem); }
   .portfolio-section > h2, .projects-page .page__title {
     font: 500 var(--section-size)/1.14 var(--type-reading); letter-spacing: -.035em;
   }
