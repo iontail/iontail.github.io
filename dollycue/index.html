@@ -4,26 +4,72 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Mac 화면을 녹화하고, 클립과 클릭 기반 확대를 타임라인에서 편집해 원하는 화면 비율로 시연 영상을 저장하세요.">
-  <meta name="theme-color" content="#addcff">
+  <meta name="theme-color" content="#edf6ff">
   <meta property="og:title" content="DollyCue · Mac 화면 녹화와 편집">
   <meta property="og:description" content="화면, 창 또는 영역을 녹화하고, 타임라인에서 컷과 확대를 편집해 원하는 화면 비율로 저장해요.">
   <meta property="og:image" content="https://iontail.github.io/dollycue/assets/editor.jpg?v=0.2.4">
   <link rel="canonical" href="https://iontail.github.io/dollycue/">
   <link rel="icon" href="assets/favicon-32.png?v=0.2.4" type="image/png" sizes="32x32">
   <link rel="icon" href="assets/favicon-16.png?v=0.2.4" type="image/png" sizes="16x16">
-  <link rel="stylesheet" href="style.css?v=glass">
+  <link rel="stylesheet" href="style.css?v=studio">
+  <script src="preview.js" defer></script>
   <title>DollyCue · Mac 화면 녹화와 편집</title>
 </head>
 <body>
-  <main>
-    <img class="app-icon" src="assets/icon.png?v=0.2.4" width="128" height="128" alt="">
-    <h1>DollyCue</h1>
-    <a class="download" href="https://github.com/iontail/iontail.github.io/releases/latest/download/DollyCue.dmg"
-       aria-label="DollyCue Mac용 다운로드 (DMG, Apple Silicon, macOS 15 이상)"
-       title="Apple Silicon · macOS 15 이상 · DMG">
-      <span class="download-icon" aria-hidden="true"></span>
-      Mac용 다운로드
-    </a>
-  </main>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <img src="assets/icon.png?v=0.2.4" width="44" height="44" alt="">
+        DollyCue
+      </div>
+      <nav aria-label="DollyCue 지원">
+        <button type="button" aria-haspopup="dialog" aria-controls="install">설치 안내</button>
+        <a href="https://github.com/iontail/iontail.github.io/releases/latest" target="_blank" rel="noopener">업데이트 내역 <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h1>클릭을 따라가는<br>Mac 화면 녹화</h1>
+        <p class="description">녹화 중 클릭한 곳을 자동으로 확대해요. 타임라인에서 장면을 자르고 배율과 속도를 조절하세요.</p>
+        <div class="actions">
+          <a class="download" href="https://github.com/iontail/iontail.github.io/releases/latest/download/DollyCue.dmg" aria-describedby="requirements">
+            <span class="apple" aria-hidden="true">&#xf179;</span>Mac용 다운로드
+          </a>
+          <button type="button" aria-haspopup="dialog" aria-controls="demo">
+            <span class="play" aria-hidden="true"></span>30초 시연 보기
+          </button>
+        </div>
+        <p class="requirements" id="requirements">Apple Silicon · macOS 15 이상</p>
+      </div>
+
+      <button class="editor" type="button" aria-controls="demo" aria-haspopup="dialog" aria-label="DollyCue 편집기 미리보기에서 30초 시연 재생">
+        <img src="assets/editor.jpg?v=0.2.4" width="1180" height="770" alt="">
+        <span class="preview" aria-hidden="true">
+          <img src="assets/demo-poster.jpg" width="1100" height="618" alt="">
+          <span class="pointer"></span>
+        </span>
+      </button>
+    </main>
+  </div>
+
+  <dialog id="demo" aria-label="DollyCue로 녹화한 Google Sheets 시연" closedby="any">
+    <form method="dialog"><button class="close" aria-label="시연 닫기" autofocus>×</button></form>
+    <video controls playsinline preload="none" poster="assets/demo-poster.jpg" width="1920" height="1080"
+           aria-label="표를 만들고 차트를 추가하는 30초 무음 화면 녹화"></video>
+    <a class="video-fallback" href="assets/edge-follow.mp4" hidden>시연 영상 파일 열기</a>
+  </dialog>
+
+  <dialog id="install" aria-labelledby="installation-title" closedby="any">
+    <form method="dialog"><button class="close" aria-label="설치 안내 닫기" autofocus>×</button></form>
+    <h2 id="installation-title">DollyCue 설치 안내</h2>
+    <p>macOS 15 이상을 사용하는 Apple Silicon Mac에서 설치할 수 있어요.</p>
+    <ol>
+      <li><strong>DollyCue.dmg</strong>를 열고 DollyCue를 응용 프로그램 폴더로 드래그하세요.</li>
+      <li>응용 프로그램 폴더에서 DollyCue를 실행하세요.</li>
+      <li>처음 녹화할 때 시스템 설정에서 DollyCue의 화면 기록을 허용하세요.</li>
+    </ol>
+    <a href="https://support.apple.com/ko-kr/102445" target="_blank" rel="noopener">Mac에서 앱이 열리지 않는 경우 <span aria-hidden="true">↗</span></a>
+  </dialog>
 </body>
 </html>

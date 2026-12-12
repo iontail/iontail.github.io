@@ -1,100 +1,317 @@
+@font-face {
+  font-family: "Font Awesome Brands";
+  src: url("../assets/webfonts/fa-brands-400.woff2") format("woff2");
+  font-display: block;
+}
+
 :root {
+  color-scheme: light;
   font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif;
-  color: #091f43;
-  background: #addcff;
+  color: #081f42;
+  background: #edf6ff;
+  word-break: keep-all;
 }
 
-body {
-  margin: 0;
-}
+* { box-sizing: border-box; }
+body, h1, h2, p, form { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { color: inherit; font: inherit; border: 0; padding: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 3px solid #055cdf; outline-offset: 5px; }
+img, video { display: block; width: 100%; height: auto; }
 
-main {
-  box-sizing: border-box;
+.page {
+  --gutter: max(5vw, (100vw - 1320px) / 2);
   min-height: 100vh;
   min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
-  background: url("assets/glass.webp") center / 100% 100% no-repeat;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background:
+    radial-gradient(ellipse 78% 98% at 12% 21%, #f9fcff 0%, #eff8ff 42%, #ecf6fff2 56%, #e0f2ff00 83%),
+    linear-gradient(180deg, #edf6ffdc, #e4f4ff36 34%, transparent 78%),
+    url("assets/glass.webp") center / 100% 100% no-repeat;
 }
 
-.app-icon {
-  width: clamp(56px, 14vh, 128px);
-  height: auto;
-  filter: drop-shadow(0 8px 14px rgb(22 75 151 / 18%));
+header, nav, .brand, .actions, .actions > * {
+  display: flex;
+  align-items: center;
+}
+
+header {
+  justify-content: space-between;
+  padding-top: max(env(safe-area-inset-top), clamp(20px, 3.7vh, 44px));
+}
+
+.brand {
+  gap: 9px;
+  font-weight: 680;
+  letter-spacing: -.04em;
+  font-size: 25px;
+}
+
+.brand img {
+  width: 46px;
+  margin-left: -4px;
+  filter: drop-shadow(0 3px 5px #11478125);
+}
+
+nav {
+  gap: clamp(20px, 2.4vw, 40px);
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -.02em;
+}
+
+nav > * { line-height: 44px; }
+nav > :hover { color: #0054ad; }
+nav a span { font-size: 1.1em; }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  align-items: center;
+  gap: 4%;
+  padding-block: 3vh max(12vh, env(safe-area-inset-bottom));
 }
 
 h1 {
-  margin: clamp(6px, 1.6vh, 18px) 0 clamp(20px, 4.5vh, 44px);
-  font-size: clamp(3rem, min(16vw, 12vh), 7.25rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-weight: 650;
+  font-size: clamp(38px, min(4.85vw, 8.7vh), 72px);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  font-weight: 690;
+}
+
+.description {
+  max-width: 23em;
+  margin-top: clamp(16px, 2.7vh, 28px);
+  font-size: clamp(16px, 1.35vw, 20px);
+  line-height: 1.62;
+  letter-spacing: -.024em;
+  color: #2e4663;
+  text-wrap: balance;
+}
+
+.actions {
+  gap: 12px;
+  margin-top: clamp(24px, 4vh, 38px);
+  font-size: clamp(15px, 1.15vw, 17px);
+  font-weight: 610;
+  letter-spacing: -.02em;
+}
+
+.actions > * {
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 clamp(17px, 1.7vw, 28px);
+  gap: 10px;
+  border-radius: 15px;
+  white-space: nowrap;
 }
 
 .download {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
-  padding: 0 28px;
-  min-height: 54px;
-  border-radius: 99px;
-  color: #fff;
-  background: #091f43;
-  box-shadow: inset 0 1px 1px rgb(255 255 255 / 25%), 0 6px 16px rgb(5 36 87 / 16%);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  text-decoration: none;
+  color: white;
+  background: #0b2345;
+  box-shadow: inset 0 1px 1px #ffffff38, 0 5px 14px #15396526;
 }
 
-.download-icon {
+.apple { font: 1.3em "Font Awesome Brands"; margin-top: -3px; }
+.download:hover { background: #113968; }
+
+.actions button {
+  letter-spacing: inherit;
+  background: #ffffffa6;
+  border: 1px solid #ffffffbd;
+  box-shadow: 0 2px 5px #28427712;
+}
+
+.actions button:hover { background: #fff; }
+
+.play {
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-left: 10px solid currentColor;
+  border-right: 0;
+}
+
+.requirements {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 480;
+  color: #284567;
+}
+
+.editor {
   position: relative;
-  box-sizing: border-box;
-  width: 17px;
-  height: 5px;
-  margin-top: 12px;
-  border: 2px solid currentColor;
-  border-top: 0;
-  border-radius: 0 0 4px 4px;
+  width: min(100%, 108vh);
+  justify-self: end;
+  border-radius: 1.8% / 2.75%;
+  box-shadow: 0 0 0 1px #ffffffaa, 0 3px 8px #0e337625, 0 30px 65px -18px #0c328a66;
 }
 
-.download-icon::before,
-.download-icon::after {
+.editor > img { border-radius: inherit; }
+
+/* The preview canvas in the 1180 × 770 editor capture. */
+.preview {
+  position: absolute;
+  inset: 10% auto auto 11.44%;
+  width: 48.82%;
+  height: 42.08%;
+  overflow: hidden;
+  border-radius: 2.5% / 4.44%;
+}
+
+.preview img { height: 100%; transform-origin: 45.2% 68%; }
+
+.pointer {
+  position: absolute;
+  left: 44.4%;
+  top: 66.5%;
+  width: 9%;
+  aspect-ratio: .8;
+  filter: drop-shadow(0 2px 3px #09255955);
+  transform: rotate(6deg);
+}
+
+.pointer::before, .pointer::after {
   content: "";
   position: absolute;
-  left: 50%;
-  translate: -50% 0;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 60%, 56% 66%, 31% 100%);
+  background: white;
 }
 
-.download-icon::before {
-  top: -12px;
-  width: 2px;
-  height: 11px;
-  background: currentColor;
+.pointer::after { inset: 12% 14% 16% 10%; background: #105dfa; }
+
+dialog {
+  width: min(460px, 92vw);
+  max-width: none;
+  max-height: 92dvh;
+  color: inherit;
+  border: 0;
+  border-radius: 22px;
+  padding: 36px;
+  box-shadow: 0 24px 80px #071d4d44;
 }
 
-.download-icon::after {
-  top: -9px;
-  width: 6px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
+dialog::backdrop { background: #03173599; backdrop-filter: blur(10px); }
+
+.close {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #edf3fb;
+  font-size: 24px;
+  line-height: 1;
 }
 
-.download:hover { background: #103467; }
-.download:focus-visible { outline: 3px solid #091f43; outline-offset: 5px; }
+#demo {
+  width: min(90vw, 144dvh, 1280px);
+  background: #091f43;
+  padding: 0;
+}
+
+#demo .close { color: white; background: #0b2345d9; }
+.video-fallback {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff;
+  white-space: nowrap;
+}
+#install h2 { font-size: 23px; letter-spacing: -.04em; }
+#install p, #install ol { margin: 16px 0; font-size: 15px; line-height: 1.65; }
+#install ol { padding-left: 1.3em; }
+#install li + li { margin-top: 8px; }
+#install a { color: #13559f; font-size: 14px; font-weight: 600; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .download { transition: background-color 160ms ease, transform 160ms ease; }
-  .download:hover { transform: translateY(-2px); }
-  .download:active { transform: scale(.98); }
+  .actions > * { transition: transform 150ms ease, background-color 150ms ease; }
+  .actions > :hover { transform: translateY(-2px); }
+  .actions > :active { transform: scale(.98); }
+  .preview img { transition: transform .75s cubic-bezier(.2,.72,.2,1); }
+  .editor:is(:hover, :focus-visible) .preview img { transform: scale(1.6); }
 }
 
-@media (orientation: portrait) {
-  main { background-size: 150% 100%; }
+@media (max-width: 1100px) {
+  .actions { gap: 9px; }
+  .actions > * { min-height: 48px; padding: 0 16px; gap: 8px; }
+}
+
+@media (max-width: 880px) {
+  main { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-aspect-ratio: 11/10), (max-width: 740px) and (min-height: 540px) {
+  .page {
+    background-size: 100% 100%, 100% 100%, 155% 100%;
+    background-position: center, center, 48% 50%;
+  }
+
+  main {
+    grid-template-columns: 100%;
+    align-content: center;
+    justify-items: center;
+    gap: clamp(22px, 5vh, 60px);
+    padding-block: 18px max(5vh, env(safe-area-inset-bottom));
+    text-align: center;
+  }
+
+  h1 { font-size: clamp(36px, min(9.8vw, 6.2vh), 60px); }
+  .description { margin: 1.8vh auto 0; font-size: clamp(15px, 2.3vw, 18px); }
+  .actions { margin-top: 2.6vh; justify-content: center; }
+  .requirements { margin-top: 10px; }
+  .editor { width: min(100%, 59vh, 680px); justify-self: center; }
+}
+
+@media (max-width: 600px) {
+  .brand { font-size: 19px; gap: 6px; }
+  .brand img { width: 35px; }
+  nav { gap: 14px; font-size: 13px; }
+  #install { padding: 28px 22px; }
+}
+
+@media (max-height: 690px) and (max-width: 760px) {
+  header { padding-top: max(6px, env(safe-area-inset-top)); }
+  main { gap: 18px; padding-block: 8px max(12px, env(safe-area-inset-bottom)); }
+  .editor { width: min(100%, 49vh); }
+  .description { font-size: 14px; line-height: 1.48; }
+  .actions { margin-top: 14px; }
+}
+
+@media (max-width: 380px), (max-height: 530px) {
+  .actions { gap: 8px; font-size: 14px; }
+  .actions > * { min-height: 44px; padding: 0 12px; gap: 6px; border-radius: 12px; }
+  nav { gap: 12px; font-size: 12px; }
+}
+
+@media (max-height: 539px) and (min-aspect-ratio: 11/10) {
+  header { padding-top: max(2px, env(safe-area-inset-top)); }
+  .brand { font-size: 18px; }
+  .brand img { width: 32px; }
+  main {
+    padding-block: 6px max(6vh, env(safe-area-inset-bottom));
+    grid-template-columns: 1fr 1fr;
+    gap: 4%;
+    text-align: left;
+  }
+  h1 { font-size: clamp(26px, 8vh, 40px); }
+  .description { font-size: 14px; margin: 10px 0 0; line-height: 1.5; }
+  .actions { margin-top: 14px; justify-content: start; }
+  .requirements { margin-top: 8px; font-size: 12px; }
+  .editor { width: min(100%, 90vh); }
+}
+
+@media (max-height: 539px) and (max-width: 670px) {
+  main { grid-template-columns: 100%; text-align: center; }
+  .intro { justify-self: center; }
+  .description { max-width: 36em; }
+  .actions { justify-content: center; }
+  .editor { display: none; }
 }
