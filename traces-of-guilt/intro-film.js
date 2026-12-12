@@ -10,13 +10,14 @@ export function createIntroFilm({ src, poster }, title) {
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4v16l14-8Z"/></svg>
       </button>
       <div class="film-bar">
-        <span class="film-time"></span>
         <button type="button" class="film-play" aria-label="재생">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path class="film-triangle" fill="currentColor" d="M6 4v16l14-8Z"/>
             <path class="film-pause" stroke-width="4" d="M8 5v14M16 5v14"/>
           </svg>
         </button>
+        <input type="range" min="0" step="0.1" value="0" aria-label="영상 재생 위치" disabled>
+        <span class="film-time"></span>
         <button type="button" class="film-sound" aria-label="음소거">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 9h4l5-4v14l-5-4H3Z"/>
@@ -24,15 +25,10 @@ export function createIntroFilm({ src, poster }, title) {
             <path class="film-cross" d="m16 9 6 6m0-6-6 6"/>
           </svg><span>음소거</span>
         </button>
-        <button type="button" class="film-restart" aria-label="처음부터 재생">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .8 6"/></svg>
-          <span>처음부터</span>
-        </button>
         <button type="button" class="film-expand" aria-label="전체 화면">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6"/></svg>
         </button>
       </div>
-      <input type="range" min="0" step="0.1" value="0" aria-label="영상 재생 위치" disabled>
       <p class="film-error" role="alert" hidden>영상을 재생할 수 없어요. <a href="${src}">원본 열기</a></p>
     </div>`;
 
@@ -93,10 +89,6 @@ export function createIntroFilm({ src, poster }, title) {
   seek.addEventListener("input", () => {
     video.currentTime = seek.valueAsNumber;
     updateTime();
-  });
-  frame.querySelector(".film-restart").addEventListener("click", () => {
-    video.currentTime = 0;
-    resume();
   });
   sound.addEventListener("click", () => { video.muted = !video.muted; });
   video.addEventListener("volumechange", () => {
