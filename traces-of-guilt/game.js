@@ -1,7 +1,7 @@
 import { createIntroFilm } from "./intro-film.js?v=cinema";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=darkroom-bag";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=darkroom-daylight";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -87,7 +87,7 @@ const recordPin = "0416";
 const recordState = index => index === 0 ? "closed" : "open";
 const viewedHints = new Set();
 const viewedCluePages = new Set();
-const whiteLightSheets = new Set();
+const redLightSheets = new Set();
 let activePage = overviewPage;
 let activeClue;
 const recordFromHash = () => records.findIndex(record => record.hash === location.hash);
@@ -306,20 +306,20 @@ function evidence(paper, index) {
     ? sceneArt(clue.title, clue.image, clue.map)
     : `<div class="art-window"><figure class="art-board">${illustration(clue.title, clue.image)}</figure></div>`;
   paper.innerHTML = `${sheetHeading(clue.title, clue.image, clue)}${art}`;
-  if (clue.whiteLightImage) {
+  if (clue.redLightImage) {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.light = "";
     paper.querySelector(".sheet-actions").prepend(button);
     applyLight(paper, clue);
     const preload = new Image();
-    preload.src = whiteLightSheets.has(clue) ? clue.image : clue.whiteLightImage;
+    preload.src = redLightSheets.has(clue) ? clue.image : clue.redLightImage;
   }
 }
 
 function applyLight(container, clue) {
-  const white = whiteLightSheets.has(clue);
-  const src = white ? clue.whiteLightImage : clue.image;
+  const white = !redLightSheets.has(clue);
+  const src = white ? clue.image : clue.redLightImage;
   const light = white ? "일반등" : "적색등";
   const action = white ? "적색등 켜기" : "일반등 켜기";
   const button = container.querySelector("[data-light]");
@@ -335,8 +335,8 @@ function applyLight(container, clue) {
 
 function toggleLight(paper) {
   const clue = investigation.sheets[Number(paper.dataset.clue) - 1];
-  if (whiteLightSheets.has(clue)) whiteLightSheets.delete(clue);
-  else whiteLightSheets.add(clue);
+  if (redLightSheets.has(clue)) redLightSheets.delete(clue);
+  else redLightSheets.add(clue);
   applyLight(paper, clue);
   if (viewer.open) applyLight(viewer, clue);
 }
@@ -753,7 +753,7 @@ function showStage(stage) {
   if (stage === "shelf") {
     viewedHints.clear();
     viewedCluePages.clear();
-    whiteLightSheets.clear();
+    redLightSheets.clear();
   }
   entrance.hidden = stage !== "entrance";
   library.hidden = stage !== "shelf";
