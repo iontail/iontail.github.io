@@ -12,7 +12,7 @@ export const gyeongseong = {
     },
     description: [
       "경성의 큰길에 가로등이 하나둘 켜질 무렵, 한 골목에서 사진관 직원 이점례가 숨진 채 발견됐습니다. 해당 직원이 일하던 사진관의 창문 바로 아래였습니다.",
-      "당시 현장에 있던 사람은 사진관 주인 윤덕수와 근처를 지나던 조선총독부 외사과 직원 최병호, 여학교 교사 한옥순, 순사 다나카 겐지였습니다."
+      "당시 현장에 있던 사람은 사진관 주인 윤덕수와 근처를 지나던 조선총독부 외사과 직원 최병호, 경성안과의원 간호부 한옥순, 순사 다나카 겐지였습니다."
     ],
     objective: "창문 하나를 사이에 두고 그날 밤 무슨 일이 벌어졌을까요?"
   },
@@ -33,7 +33,7 @@ export const gyeongseong = {
   suspects: [
     { id: "yun-deoksu", name: "윤덕수", portrait: "gyeongseong/suspects/yun-deoksu.png", role: "사진관 주인 · 46세", relationship: "이점례의 고용주" },
     { id: "choi-byeongho", name: "최병호", portrait: "gyeongseong/suspects/choi-byeongho.png", role: "조선총독부 외사과 직원 · 30세", relationship: "한옥순의 남편" },
-    { id: "han-oksun", name: "한옥순", portrait: "gyeongseong/suspects/han-oksun.png", role: "여학교 교사 · 28세", relationship: "최병호의 아내" },
+    { id: "han-oksun", name: "한옥순", portrait: "gyeongseong/suspects/han-oksun.png", role: "경성안과의원 간호부 · 28세", relationship: "최병호의 아내" },
     { id: "tanaka-kenji", name: "다나카 겐지", portrait: "gyeongseong/suspects/tanaka-kenji.png", role: "일본인 순사 · 39세", relationship: "사진관 일대를 순찰" }
   ],
   answer: {
