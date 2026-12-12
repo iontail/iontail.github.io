@@ -25,8 +25,8 @@ export const gyeongseong = {
       location: "studio",
       position: [73, 30],
       align: "end",
-      image: "gyeongseong/darkroom.png?v=shelf",
-      whiteLightImage: "gyeongseong/darkroom-white.png?v=shelf"
+      image: "gyeongseong/darkroom.png?v=bag",
+      whiteLightImage: "gyeongseong/darkroom-white.png?v=bag"
     }
   ],
   hints: ["", "", "", ""],
