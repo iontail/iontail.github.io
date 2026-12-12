@@ -1,7 +1,7 @@
-import { createIntroFilm } from "./intro-film.js?v=bottom-track";
+import { createIntroFilm } from "./intro-film.js?v=cinema";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=gyeongseong-teaser";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=cast";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -76,8 +76,9 @@ function investigationFor(file) {
 const investigations = [caseFile, alpineLodge, gyeongseong].map(investigationFor);
 let investigation = investigations[0];
 const hintsPage = () => investigation.evidencePages + 1;
-const answerPage = () => hintsPage() + 1;
-const lastPage = () => investigation.file.answer ? answerPage() : investigation.evidencePages;
+const hasHints = () => Boolean(investigation.file.hints?.length);
+const answerPage = () => hintsPage() + Number(hasHints());
+const lastPage = () => investigation.file.suspects.length ? answerPage() : investigation.evidencePages;
 const overviewPage = -1;
 const lockedRecord = 2;
 const recordPin = "0416";
@@ -386,6 +387,16 @@ function solutionImage({ image, alt = "", label, frame, imageRatio = 1.25, under
 
 function solution(layout) {
   const { suspects, answer } = investigation.file;
+  layout.classList.add("solution-layout");
+  if (!answer) {
+    layout.innerHTML = `<section class="paper answer-page cast-preview" aria-labelledby="solution-title">
+      <div class="solution-content">
+        <header class="solution-heading"><h3 id="solution-title" tabindex="-1">${investigation.file.title}</h3></header>
+        ${solutionCast(suspects)}
+      </div>
+    </section>`;
+    return;
+  }
   const { practice, suspectId, video, cipher, stepsTitle = "장면별 해설", steps = [], story = [], storyImage } = answer;
   const youtubeId = /^[\w-]{11}$/.test(video?.youtubeId ?? "") ? video.youtubeId : null;
   const hasVideo = youtubeId || video?.src || video?.poster;
@@ -393,7 +404,6 @@ function solution(layout) {
   const successful = submittedSuspect.id === suspectId;
   const verdict = `${practice ? "시연 지목" : "범인 검거"} ${successful ? "성공" : "실패"}`;
   const [hours, minutes, seconds] = durationParts(completedSeconds);
-  layout.classList.add("solution-layout");
   layout.innerHTML = `<section class="paper answer-page" aria-labelledby="solution-title">
     <div class="solution-content">
       <header class="solution-heading">
@@ -467,7 +477,7 @@ function renderPage(page) {
     right.classList.add("indexed-paper");
   }
   if (page === 0) overview(left, right);
-  else if (page === hintsPage()) hints(left, right);
+  else if (hasHints() && page === hintsPage()) hints(left, right);
   else if (page === answerPage()) solution(layout);
   else {
     evidence(left, page * 2 - 1);
@@ -654,7 +664,7 @@ function showPage(page, animate = true, clue) {
     }
     return;
   }
-  if (page === answerPage() && completedSeconds === null) {
+  if (page === answerPage() && investigation.file.answer && completedSeconds === null) {
     if (!answerConfirm.open) answerConfirm.showModal();
     return;
   }
@@ -755,9 +765,11 @@ function setDeskRecord(index) {
   deskVolume.querySelector(".cover").replaceWith(jackets[index].cloneNode(true));
   deskVolume.querySelector(".book-spine").replaceChildren(records[index].querySelector(".shelf-spine").cloneNode(true));
   deskVolume.classList.toggle("preview-volume", investigation.file === alpineLodge);
-  reader.querySelector(".bookmarks").hidden = !investigation.file.answer;
+  reader.querySelector(".bookmarks").hidden = !investigation.file.suspects.length;
   renderSuspects();
-  reader.querySelector('[data-bookmark="hints"]').dataset.page = hintsPage();
+  const hintBookmark = reader.querySelector('[data-bookmark="hints"]');
+  hintBookmark.hidden = !hasHints();
+  hintBookmark.dataset.page = hintsPage();
   reader.querySelector('[data-bookmark="answer"]').dataset.page = answerPage();
   clueTabs.innerHTML = investigation.clueLinks.map(({ sheetIndex, clueNumber, action }) =>
     `<button class="plate" type="button" data-clue="${sheetIndex}" aria-label="${clueNumber}. ${action}" title="${action}">${clueNumber}</button>`
@@ -855,6 +867,7 @@ async function foldBook(opening) {
   const reduced = motionPreference.matches;
   if (!opening) {
     spread.querySelector("video")?.pause();
+    spread.querySelector(".intro-film:modal")?.close();
     for (const dialog of [submissionConfirm, suspectPicker, answerConfirm, hintConfirm]) {
       if (dialog.open) dialog.close();
     }
@@ -1034,7 +1047,7 @@ document.addEventListener("keydown", event => {
   const space = key === " ";
   if (!space && key !== "ArrowLeft" && key !== "ArrowRight") return;
   if (moving || event.defaultPrevented || event.isComposing || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
-  if (document.querySelector("dialog[open]")) return;
+  if (document.querySelector("dialog:modal")) return;
 
   const step = key === "ArrowLeft" ? -1 : 1;
   if (bookState === "shelf" && !space) {
@@ -1181,6 +1194,10 @@ function renderSuspects() {
   suspectPicker.classList.toggle("alpine-suspect-picker", investigation.file === alpineLodge);
   suspectForm.querySelector("#suspect-prompt").textContent = answer?.question ?? "";
   suspectForm.querySelector(".suspect-practice").hidden = !answer?.practice;
+  if (!answer) {
+    suspectLineup.replaceChildren();
+    return;
+  }
   suspectLineup.innerHTML = suspects.map(suspect => `
     <label class="suspect-card">
       <input type="radio" name="suspect" value="${suspect.id}" required>
