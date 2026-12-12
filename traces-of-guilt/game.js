@@ -1,7 +1,7 @@
 import { createIntroFilm } from "./intro-film.js?v=cinema";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=investigation";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=scenes";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -58,7 +58,8 @@ const stackedPages = matchMedia("(max-width: 760px)");
 
 function investigationFor(file) {
   let clueCount = 0;
-  const sheets = file.clues.map((clue, index) => ({
+  const locations = file.scene.locations ?? [];
+  const sheets = [...locations, ...file.clues].map((clue, index) => ({
     ...clue,
     sheetIndex: index + 1,
     clueNumber: clue.map ? null : ++clueCount
@@ -68,6 +69,7 @@ function investigationFor(file) {
     file,
     sheets,
     sceneLinks,
+    scenePage: locations.length ? 1 : 0,
     clueLinks: sceneLinks.filter(clue => clue.clueNumber),
     evidencePages: Math.ceil(sheets.length / 2)
   };
@@ -281,10 +283,10 @@ function overview(left, right) {
         <span>${number(clueNumber)}</span><span>${action}</span></button></li>`).join("")}</ol>
     </details>` : ""}</div>`;
   if (scene.video) {
-    const intro = left.querySelector(".case-intro-content");
-    intro.append(createIntroFilm(scene.video, title));
-  }
-  if (scene.image) {
+    left.classList.add("film-intro");
+    right.classList.add("film-page");
+    right.append(createIntroFilm(scene.video, title));
+  } else if (scene.image) {
     right.classList.add("art-page");
     right.innerHTML = `${sheetHeading(scene.title, scene.image)}
       ${sceneArt(`${scene.title} 사건 현장`, scene.image)}`;
@@ -295,10 +297,10 @@ function overview(left, right) {
 }
 
 function evidence(paper, index) {
-  const clue = investigation.sheets[index - 1] ?? (investigation.sheets.length === 1 ? investigation.file.scene : null);
+  const clue = investigation.sheets[index - 1];
   if (!clue) return;
   paper.classList.add("art-page");
-  if (clue.sheetIndex) paper.dataset.clue = index;
+  paper.dataset.clue = index;
   const art = clue.map
     ? sceneArt(clue.title, clue.image, clue.map)
     : `<div class="art-window"><figure class="art-board">${illustration(clue.title, clue.image)}</figure></div>`;
@@ -473,7 +475,7 @@ function solution(layout) {
 function renderPage(page) {
   const layout = spreadTemplate.content.firstElementChild.cloneNode(true);
   const [left, right] = layout.children;
-  if (page <= investigation.evidencePages && investigation.clueLinks.length) {
+  if (page >= investigation.scenePage && page <= investigation.evidencePages && investigation.clueLinks.length) {
     left.classList.add("indexed-paper");
     right.classList.add("indexed-paper");
   }
@@ -481,6 +483,7 @@ function renderPage(page) {
   else if (hasHints() && page === hintsPage()) hints(left, right);
   else if (page === answerPage()) solution(layout);
   else {
+    if (page === investigation.scenePage) layout.classList.add("location-layout");
     evidence(left, page * 2 - 1);
     evidence(right, page * 2);
   }
@@ -552,6 +555,7 @@ function curlPage(leaf, front, back, direction) {
     const pane = document.createElement("div");
     pane.className = reverse ? "curl-face curl-back" : "curl-face";
     const art = page.cloneNode(true);
+    art.querySelector("video")?.removeAttribute("src");
     for (const element of art.querySelectorAll("[id]")) element.removeAttribute("id");
     art.style.width = `${width}px`;
     art.style.left = `${-index * step}px`;
@@ -607,7 +611,7 @@ function updateNavigation() {
     const destination = activePage + Number(button.dataset.step);
     button.disabled = destination < overviewPage || destination > lastPage();
   }
-  clueTabs.hidden = !investigation.clueLinks.length || activePage > investigation.evidencePages;
+  clueTabs.hidden = !investigation.clueLinks.length || currentPage < investigation.scenePage || currentPage > investigation.evidencePages;
   for (const button of reader.querySelectorAll(".bookmarks [data-page]")) {
     if (Number(button.dataset.page) === currentPage) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -678,7 +682,7 @@ function showPage(page, animate = true, clue) {
     return;
   }
   const nextClue = clue ?? (page > 0 && page <= investigation.evidencePages ? page * 2 - 1 : undefined);
-  if (nextClue && investigation.file.confirmClues && !viewedCluePages.has(page)) {
+  if (investigation.file.confirmClues && page > investigation.scenePage && nextClue && !viewedCluePages.has(page)) {
     const target = investigation.sheets[nextClue - 1];
     confirmReveal(`‘${target.title}’ 단서를 확인하시겠습니까?`, () => {
       viewedCluePages.add(page);
@@ -789,6 +793,8 @@ function setDeskRecord(index) {
   deskVolume.classList.toggle("preview-volume", investigation.file === alpineLodge);
   reader.querySelector(".bookmarks").hidden = !investigation.file.suspects.length;
   renderSuspects();
+  reader.querySelector('[data-bookmark="intro"]').hidden = !investigation.scenePage;
+  reader.querySelector('[data-bookmark="scene"]').dataset.page = investigation.scenePage;
   const hintBookmark = reader.querySelector('[data-bookmark="hints"]');
   hintBookmark.hidden = !hasHints();
   hintBookmark.dataset.page = hintsPage();
