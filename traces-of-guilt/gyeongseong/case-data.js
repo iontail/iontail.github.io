@@ -20,12 +20,13 @@ export const gyeongseong = {
   clues: [
     {
       title: "인화실",
+      confirm: false,
       action: "인화실",
       location: "studio",
       position: [73, 30],
       align: "end",
-      image: "gyeongseong/darkroom.png",
-      whiteLightImage: "gyeongseong/darkroom-white.png"
+      image: "gyeongseong/darkroom.png?v=shelf",
+      whiteLightImage: "gyeongseong/darkroom-white.png?v=shelf"
     }
   ],
   hints: ["", "", "", ""],

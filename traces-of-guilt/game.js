@@ -1,7 +1,7 @@
 import { createIntroFilm } from "./intro-film.js?v=cinema";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=darkroom";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=darkroom-shelf";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -716,8 +716,8 @@ function showPage(page, animate = true, clue) {
     return;
   }
   const nextClue = clue ?? (page > 0 && page <= investigation.evidencePages ? page * 2 - 1 : undefined);
-  if (investigation.file.confirmClues && page > investigation.scenePage && nextClue && !viewedCluePages.has(page)) {
-    const target = investigation.sheets[nextClue - 1];
+  const target = investigation.sheets[nextClue - 1];
+  if (target && (target.confirm ?? investigation.file.confirmClues) && page > investigation.scenePage && !viewedCluePages.has(page)) {
     confirmReveal(`‘${target.title}’ 단서를 확인하시겠습니까?`, () => {
       viewedCluePages.add(page);
       showPage(page, animate, clue);
