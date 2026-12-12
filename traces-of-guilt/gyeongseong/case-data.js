@@ -17,7 +17,17 @@ export const gyeongseong = {
     objective: "창문 하나를 사이에 두고 그날 밤 무슨 일이 벌어졌을까요?"
   },
   confirmClues: true,
-  clues: [],
+  clues: [
+    {
+      title: "인화실",
+      action: "인화실",
+      location: "studio",
+      position: [73, 30],
+      align: "end",
+      image: "gyeongseong/darkroom.png",
+      whiteLightImage: "gyeongseong/darkroom-white.png"
+    }
+  ],
   hints: ["", "", "", ""],
   suspects: [
     { id: "yun-deoksu", name: "윤덕수", portrait: "gyeongseong/suspects/yun-deoksu.png", role: "사진관 주인 · 46세", relationship: "이점례의 고용주" },

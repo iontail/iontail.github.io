@@ -1,7 +1,7 @@
 import { createIntroFilm } from "./intro-film.js?v=cinema";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=foreign-affairs";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=darkroom";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -87,6 +87,7 @@ const recordPin = "0416";
 const recordState = index => index === 0 ? "closed" : "open";
 const viewedHints = new Set();
 const viewedCluePages = new Set();
+const whiteLightSheets = new Set();
 let activePage = overviewPage;
 let activeClue;
 const recordFromHash = () => records.findIndex(record => record.hash === location.hash);
@@ -305,6 +306,39 @@ function evidence(paper, index) {
     ? sceneArt(clue.title, clue.image, clue.map)
     : `<div class="art-window"><figure class="art-board">${illustration(clue.title, clue.image)}</figure></div>`;
   paper.innerHTML = `${sheetHeading(clue.title, clue.image, clue)}${art}`;
+  if (clue.whiteLightImage) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.light = "";
+    paper.querySelector(".sheet-actions").prepend(button);
+    applyLight(paper, clue);
+    const preload = new Image();
+    preload.src = whiteLightSheets.has(clue) ? clue.image : clue.whiteLightImage;
+  }
+}
+
+function applyLight(container, clue) {
+  const white = whiteLightSheets.has(clue);
+  const src = white ? clue.whiteLightImage : clue.image;
+  const light = white ? "일반등" : "적색등";
+  const action = white ? "적색등 켜기" : "일반등 켜기";
+  const button = container.querySelector("[data-light]");
+  button.innerHTML = `${icon("lamp")} ${action}`;
+  const art = container.querySelector(".illustration");
+  art.src = src;
+  art.alt = `${clue.title} · ${light}`;
+  const link = container.querySelector("[data-download]");
+  link.href = src;
+  link.download = `Traces-of-Guilt_${clue.title}_${light}.png`;
+  if (container === viewer) viewer.querySelector("h2").textContent = art.alt;
+}
+
+function toggleLight(paper) {
+  const clue = investigation.sheets[Number(paper.dataset.clue) - 1];
+  if (whiteLightSheets.has(clue)) whiteLightSheets.delete(clue);
+  else whiteLightSheets.add(clue);
+  applyLight(paper, clue);
+  if (viewer.open) applyLight(viewer, clue);
 }
 
 function hints(left, right) {
@@ -719,6 +753,7 @@ function showStage(stage) {
   if (stage === "shelf") {
     viewedHints.clear();
     viewedCluePages.clear();
+    whiteLightSheets.clear();
   }
   entrance.hidden = stage !== "entrance";
   library.hidden = stage !== "shelf";
@@ -1192,6 +1227,8 @@ reader.addEventListener("click", event => {
       button.setAttribute("aria-expanded", "true");
       document.getElementById(button.getAttribute("aria-controls")).setAttribute("aria-hidden", "false");
     });
+  } else if (button.hasAttribute("data-light")) {
+    toggleLight(button.closest(".paper"));
   } else if (button.hasAttribute("data-zoom")) {
     const paper = button.closest(".paper");
     const art = button.querySelector("img") ?? paper.querySelector(".illustration");
@@ -1202,6 +1239,13 @@ reader.addEventListener("click", event => {
 
 function showArt(art, filename = "", href = art.src) {
   viewer.querySelector("h2").textContent = art.alt;
+  const paper = art.closest(".paper");
+  const lightButton = paper?.querySelector("[data-light]")?.cloneNode(true);
+  if (lightButton) {
+    lightButton.className = "plate";
+    lightButton.addEventListener("click", () => toggleLight(paper));
+    viewer.querySelector("h2").after(lightButton);
+  }
   viewerDownload.href = href;
   viewerDownload.download = filename;
   viewerScale.hidden = investigation.file === caseFile;
@@ -1294,7 +1338,10 @@ submissionConfirm.querySelector("form").addEventListener("submit", event => {
   showPage(answerPage());
 });
 
-viewer.addEventListener("close", () => viewerArt.replaceChildren());
+viewer.addEventListener("close", () => {
+  viewerArt.replaceChildren();
+  viewer.querySelector("[data-light]")?.remove();
+});
 if (bookState === "closed") setDeskRecord(desiredRecord);
 showStage(bookState);
 if (initialRecord === lockedRecord) requestLockedRecord();
