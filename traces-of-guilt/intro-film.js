@@ -1,15 +1,16 @@
 const timeLabel = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
-export function createIntroFilm({ src, poster }, title) {
+export function createIntroFilm({ src, poster }, title, origin) {
+  const label = origin ? title + " 영상" : title + " 소개 영상";
   const slot = document.createElement("div");
   slot.className = "intro-film-slot";
   const mount = document.createElement("div");
   mount.className = "film-mount";
   slot.append(mount);
   mount.innerHTML = `
-    <dialog open class="intro-film" aria-label="${title} 소개 영상">
-      <video playsinline preload="metadata" poster="${poster}" aria-label="${title} 소개 영상"></video>
-      <button type="button" class="film-start" aria-label="소개 영상 재생">
+    <dialog ${origin ? "" : "open"} class="intro-film" aria-label="${label}">
+      <video playsinline preload="metadata" poster="${poster}" aria-label="${label}"></video>
+      <button type="button" class="film-start" aria-label="${label} 재생">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4v16l14-8Z"/></svg>
       </button>
       <div class="film-bar">
@@ -139,15 +140,111 @@ export function createIntroFilm({ src, poster }, title) {
     };
   }
 
-  expand.addEventListener("click", () => setExpanded(expand.getAttribute("aria-expanded") !== "true"));
+  let dismiss = () => setExpanded(false);
+  expand.addEventListener("click", () => {
+    if (origin) dismiss();
+    else setExpanded(expand.getAttribute("aria-expanded") !== "true");
+  });
   frame.addEventListener("cancel", event => {
     event.preventDefault();
-    setExpanded(false);
+    dismiss();
   });
   frame.addEventListener("click", event => {
-    if (event.target === frame && frame.matches(":modal")) setExpanded(false);
+    if (event.target === frame && frame.matches(":modal")) dismiss();
   });
   video.addEventListener("error", () => { error.hidden = false; });
   video.src = src;
-  return slot;
+  if (!origin) return slot;
+
+  frame.classList.add("hint-film", "is-genie");
+  expand.setAttribute("aria-label", "영상 닫기");
+  expand.title = "영상 닫기";
+  video.muted = true;
+  sound.remove();
+  const preview = new Image();
+  preview.src = poster;
+  const transition = genie(frame, origin);
+  let closing = false;
+  dismiss = () => {
+    if (closing) return;
+    closing = true;
+    video.pause();
+    frame.classList.add("is-shrinking");
+    transition(false, video.readyState >= 2 ? video : preview, () => frame.close());
+  };
+  frame.addEventListener("close", () => clearTimeout(hideControls));
+  frame.addEventListener("toggle", event => {
+    if (event.newState === "open") expand.focus({ preventScroll: true });
+  });
+  requestAnimationFrame(() => {
+    if (!frame.open || closing) return;
+    transition(true, preview, () => {
+      resume();
+      revealControls();
+    });
+  });
+  return frame;
+}
+
+// Unequal travel times across the film bend its edges toward the play icon.
+function genie(frame, origin) {
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  const ctx = canvas.getContext("2d");
+  let animation;
+  return (opening, source, done) => {
+    cancelAnimationFrame(animation);
+    const box = frame.getBoundingClientRect();
+    const icon = origin.getBoundingClientRect();
+    const x = icon.left + icon.width / 2 - box.left;
+    const y = icon.top + icon.height / 2 - box.top;
+    const { width, height } = box;
+    const pad = Math.max(0, -y, y - height, -x, x - width) + 12;
+    const ratio = Math.min(devicePixelRatio, 2);
+    canvas.width = (width + 2 * pad) * ratio;
+    canvas.height = (height + 2 * pad) * ratio;
+    canvas.style.cssText = `position:absolute;left:${-pad}px;top:${-pad}px;width:${width + 2*pad}px;height:${height + 2*pad}px;pointer-events:none`;
+    ctx.setTransform(ratio, 0, 0, ratio, pad*ratio, pad*ratio);
+    frame.append(canvas);
+    frame.classList.add("is-genie");
+    const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : opening ? 590 : 450;
+    const start = performance.now();
+    const smooth = t => t*t*(3-2*t);
+    const draw = now => {
+      if (!frame.open) return;
+      const t = duration ? Math.min(1, (now - start) / duration) : 1;
+      if (t >= 1) {
+        canvas.remove();
+        frame.classList.remove("is-genie");
+        done();
+        return;
+      }
+      const progress = opening ? t : 1-t;
+      const w = source.videoWidth || source.naturalWidth;
+      const h = source.videoHeight || source.naturalHeight;
+      ctx.clearRect(-pad, -pad, width + 2*pad, height + 2*pad);
+      const rows = 160;
+      let top = y*(1-smooth(progress));
+      for (let i = 0; i < rows; i++) {
+        const f = i / rows;
+        const lag = y > height/2 ? f : 1-f;
+        const k = smooth(Math.min(1, Math.max(0, (progress-.36*lag)/.64)));
+        const span = icon.width + (width-icon.width)*k;
+        const left = x + (width/2-x)*k - span/2;
+        const bottom = y + (height*(i+1)/rows-y)*smooth(progress);
+        const band = bottom - top + .8;
+        if (w && h) ctx.drawImage(source, 0, h*f, w, h/rows, left, top, span, band);
+        else {
+          ctx.fillStyle = "#543321";
+          ctx.fillRect(left,top,span,band);
+        }
+        ctx.fillStyle = "#d2ac72";
+        ctx.fillRect(left-2,top,2,band);
+        ctx.fillRect(left+span,top,2,band);
+        top = bottom;
+      }
+      animation = requestAnimationFrame(draw);
+    };
+    draw(start);
+  };
 }

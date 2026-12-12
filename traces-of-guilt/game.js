@@ -1,7 +1,7 @@
-import { createIntroFilm } from "./intro-film.js?v=cinema";
+import { createIntroFilm } from "./intro-film.js?v=film-genie";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=video-hint";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=film-genie";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -346,26 +346,25 @@ function missingHints(index) {
 }
 
 function videoHintLabel(index) {
-  if (viewedHints.has(index)) return "영상 다시 보기";
   const missing = missingHints(index);
-  return missing.length ? `힌트 ${missing.join(", ")}번을 먼저 열어 주세요.` : "영상 보기";
+  if (missing.length) return `힌트 ${missing.join(", ")}번을 먼저 열어 주세요.`;
+  const preview = new Image();
+  preview.src = investigation.file.hints[index].poster;
+  return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path fill="currentColor" d="M10 8v8l6-4Z"/></svg>
+    ${viewedHints.has(index) ? "영상 다시 보기" : "영상 보기"}`;
 }
 
-function playHint(src) {
-  const dialog = document.createElement("dialog");
-  dialog.className = "hint-film";
-  dialog.setAttribute("aria-label", "핵심힌트 영상");
-  dialog.innerHTML = `<form method="dialog"><button class="plate" autofocus>닫기 ${icon("close")}</button></form>
-    <video controls muted playsinline src="${src}" aria-label="점례의 시야로 편지 읽기"></video>`;
-  spread.append(dialog);
-  const video = dialog.querySelector("video");
-  dialog.onclose = () => {
-    video.pause();
-    dialog.remove();
+function playHint(hint, button) {
+  const origin = button.nextElementSibling.querySelector("svg");
+  const film = createIntroFilm({ src: hint.video, poster: hint.poster }, "핵심힌트", origin);
+  spread.append(film);
+  film.addEventListener("close", () => {
+    film.querySelector("video").pause();
+    film.remove();
     updateVolume();
-  };
-  dialog.showModal();
-  video.play().catch(() => {});
+    button.focus({ preventScroll: true });
+  });
+  film.showModal();
 }
 
 function hints(left, right) {
@@ -966,7 +965,6 @@ async function foldBook(opening) {
   if (!opening) {
     spread.querySelector("video")?.pause();
     spread.querySelector(".intro-film:modal")?.close();
-    spread.querySelector(".hint-film:modal")?.close();
     for (const dialog of [submissionConfirm, suspectPicker, answerConfirm, hintConfirm]) {
       if (dialog.open) dialog.close();
     }
@@ -1264,19 +1262,16 @@ reader.addEventListener("click", event => {
         spread.querySelector(`[data-hint="${missing[0] - 1}"]`).focus();
         return;
       }
-      if (viewedHints.has(index)) playHint(hint.video);
-      else confirmReveal("핵심힌트 영상을 재생하시겠습니까?", () => {
-        viewedHints.add(index);
-        button.nextElementSibling.textContent = videoHintLabel(index);
-        playHint(hint.video);
-      });
+      viewedHints.add(index);
+      button.nextElementSibling.innerHTML = videoHintLabel(index);
+      playHint(hint, button);
     } else if (!viewedHints.has(index)) {
       confirmReveal(`힌트 ${index + 1}번을 확인하시겠습니까?`, () => {
         viewedHints.add(index);
         button.setAttribute("aria-expanded", "true");
         button.nextElementSibling.setAttribute("aria-hidden", "false");
         const key = spread.querySelector(".key-hint button");
-        if (key) key.nextElementSibling.textContent = videoHintLabel(Number(key.dataset.hint));
+        if (key) key.nextElementSibling.innerHTML = videoHintLabel(Number(key.dataset.hint));
       });
     }
   } else if (button.hasAttribute("data-light")) {
