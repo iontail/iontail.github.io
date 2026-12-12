@@ -29,7 +29,7 @@ export const gyeongseong = {
       redLightImage: "gyeongseong/darkroom.png?v=prints"
     }
   ],
-  hints: ["", "", "", ""],
+  hints: ["", "", "", { video: "gyeongseong/letter-pov.mp4" }],
   suspects: [
     { id: "yun-deoksu", name: "윤덕수", portrait: "gyeongseong/suspects/yun-deoksu.png", role: "사진관 주인 · 46세", relationship: "이점례의 고용주" },
     { id: "choi-byeongho", name: "사이 마사히로", portrait: "gyeongseong/suspects/choi-byeongho.png", role: "조선총독부 외사과 직원 · 30세", relationship: "한옥순의 남편" },

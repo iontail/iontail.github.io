@@ -2482,3 +2482,19 @@ body:has(.viewer[open], .record-lock[open], .hint-confirm[open], .answer-confirm
   .shelf-slot .shelf-book:is(:hover, :focus-visible, :active) .shelf-spine { transform: rotate(var(--jacket-angle)); }
   .archive-presence { animation: none; }
 }
+
+.key-hint .hint-trigger, .key-hint .hint-trigger .icon { color: #921d18; }
+.key-hint .hint-trigger strong { border-left: 1px solid #921d1870; padding-left: .5rem; }
+.hint-film {
+  width: min(96vw, 108dvh, 1000px);
+  max-width: 96vw;
+  max-height: 98dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.hint-film::backdrop { background: #100a06e8; }
+.hint-film form { display: flex; justify-content: end; margin-bottom: .5rem; }
+.hint-film button { min-height: 2.75rem; padding-inline: 1rem; }
+.hint-film video { display: block; width: 100%; max-height: calc(96dvh - 3.5rem); aspect-ratio: 5 / 4; }

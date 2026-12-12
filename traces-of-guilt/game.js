@@ -1,7 +1,7 @@
 import { createIntroFilm } from "./intro-film.js?v=cinema";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=sai-masahiro";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=video-hint";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -341,8 +341,43 @@ function toggleLight(paper) {
   if (viewer.open) applyLight(viewer, clue);
 }
 
+function missingHints(index) {
+  return investigation.file.hints.slice(0, index).flatMap((_, i) => viewedHints.has(i) ? [] : [i + 1]);
+}
+
+function videoHintLabel(index) {
+  if (viewedHints.has(index)) return "영상 다시 보기";
+  const missing = missingHints(index);
+  return missing.length ? `힌트 ${missing.join(", ")}번을 먼저 열어 주세요.` : "영상 보기";
+}
+
+function playHint(src) {
+  const dialog = document.createElement("dialog");
+  dialog.className = "hint-film";
+  dialog.setAttribute("aria-label", "핵심힌트 영상");
+  dialog.innerHTML = `<form method="dialog"><button class="plate" autofocus>닫기 ${icon("close")}</button></form>
+    <video controls muted playsinline src="${src}" aria-label="점례의 시야로 편지 읽기"></video>`;
+  spread.append(dialog);
+  const video = dialog.querySelector("video");
+  dialog.onclose = () => {
+    video.pause();
+    dialog.remove();
+    updateVolume();
+  };
+  dialog.showModal();
+  video.play().catch(() => {});
+}
+
 function hints(left, right) {
   const cards = investigation.file.hints.map((hint, index) => {
+    if (hint.video) {
+      return `<div class="hint-card key-hint">
+        <button class="hint-trigger" type="button" data-hint="${index}" aria-haspopup="dialog" aria-describedby="hint-${index}">
+          ${icon("key")} 힌트 ${index + 1} <strong>핵심힌트</strong>
+        </button>
+        <p id="hint-${index}" aria-live="polite">${videoHintLabel(index)}</p>
+      </div>`;
+    }
     const shown = viewedHints.has(index);
     return `<div class="hint-card">
       <button class="hint-trigger" type="button" data-hint="${index}" aria-expanded="${shown}" aria-controls="hint-${index}">${icon("seal")} 힌트 ${index + 1}</button>
@@ -931,6 +966,7 @@ async function foldBook(opening) {
   if (!opening) {
     spread.querySelector("video")?.pause();
     spread.querySelector(".intro-film:modal")?.close();
+    spread.querySelector(".hint-film:modal")?.close();
     for (const dialog of [submissionConfirm, suspectPicker, answerConfirm, hintConfirm]) {
       if (dialog.open) dialog.close();
     }
@@ -1221,12 +1257,28 @@ reader.addEventListener("click", event => {
     heading.focus({ preventScroll: true });
   } else if (button.hasAttribute("data-hint")) {
     const index = Number(button.dataset.hint);
-    if (viewedHints.has(index)) return;
-    confirmReveal(`힌트 ${index + 1}번을 확인하시겠습니까?`, () => {
-      viewedHints.add(index);
-      button.setAttribute("aria-expanded", "true");
-      document.getElementById(button.getAttribute("aria-controls")).setAttribute("aria-hidden", "false");
-    });
+    const hint = investigation.file.hints[index];
+    if (hint.video) {
+      const missing = missingHints(index);
+      if (missing.length) {
+        spread.querySelector(`[data-hint="${missing[0] - 1}"]`).focus();
+        return;
+      }
+      if (viewedHints.has(index)) playHint(hint.video);
+      else confirmReveal("핵심힌트 영상을 재생하시겠습니까?", () => {
+        viewedHints.add(index);
+        button.nextElementSibling.textContent = videoHintLabel(index);
+        playHint(hint.video);
+      });
+    } else if (!viewedHints.has(index)) {
+      confirmReveal(`힌트 ${index + 1}번을 확인하시겠습니까?`, () => {
+        viewedHints.add(index);
+        button.setAttribute("aria-expanded", "true");
+        button.nextElementSibling.setAttribute("aria-hidden", "false");
+        const key = spread.querySelector(".key-hint button");
+        if (key) key.nextElementSibling.textContent = videoHintLabel(Number(key.dataset.hint));
+      });
+    }
   } else if (button.hasAttribute("data-light")) {
     toggleLight(button.closest(".paper"));
   } else if (button.hasAttribute("data-zoom")) {
