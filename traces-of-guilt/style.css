@@ -1155,48 +1155,69 @@ main { overflow: clip; }
 .case-intro { --margin: clamp(1rem, 2.55vw, 2.8rem); }
 .case-intro h3 { max-width: 11em; color: #23364a; font-size: clamp(2rem, 3.4vw, 3rem); text-wrap: balance; word-break: keep-all; }
 .case-intro .paper-description { line-height: 1.7; }
-.intro-film-slot { margin-top: clamp(.65rem, 1.3vw, 1.2rem); }
+/* The teaser has 77px of letterboxing at each edge of its 1080p frame. */
+.intro-film-slot {
+  --film-ratio: calc(1920 / 926);
+  margin: calc(clamp(.65rem, 1.3vw, 1.2rem) + 6px) 6px 6px;
+}
 @media (min-width: 761px) {
   .case-intro-content:has(.intro-film-slot) { display: flex; flex-direction: column; height: 100%; }
-  .intro-film-slot { flex: 1; container-type: size; min-height: 8rem; }
-  .intro-film-slot .intro-film { width: min(100%, 177.77cqh); margin-inline: auto; }
+  .intro-film-slot { flex: 1; container-type: size; min-height: 7rem; }
+  .intro-film-slot .intro-film { width: min(100%, calc(100cqh * var(--film-ratio))); margin-inline: auto; }
 }
 .intro-film {
   --film-accent: #84382e;
   position: relative;
   container-type: inline-size;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
+  aspect-ratio: var(--film-ratio);
   background: #0d0908;
-  border-radius: 4px;
-  box-shadow: 0 1px 2px #321c0a55, 0 4px 12px #44241124;
+  box-shadow: 0 0 0 1px #c99e62, 0 0 0 4px #552b22, 0 0 0 5px #d2ac72,
+    0 0 0 6px #623925, 0 4px 10px 4px #44241138;
   color: #301d15;
-  font: 600 .78rem/1 var(--sans);
+  font: 600 .69rem/1 var(--sans);
 }
-.intro-film:fullscreen { width: 100%; height: 100%; border-radius: 0; }
-.intro-film video { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+.intro-film:not(:fullscreen)::after {
+  --brass: linear-gradient(#edcb8f, #c29550);
+  --corner: radial-gradient(circle, #663823 1px, #e7c68c 1.5px 3px, #80522f 3.5px, transparent 4px);
+  content: "";
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  background:
+    var(--corner) top left, var(--corner) top right, var(--corner) bottom left, var(--corner) bottom right,
+    var(--brass) top 2px left 2px, var(--brass) top 2px right 2px,
+    var(--brass) bottom 2px left 2px, var(--brass) bottom 2px right 2px,
+    var(--brass) top 2px left 2px, var(--brass) top 2px right 2px,
+    var(--brass) bottom 2px left 2px, var(--brass) bottom 2px right 2px;
+  background-size: 10px 10px, 10px 10px, 10px 10px, 10px 10px,
+    24px 2px, 24px 2px, 24px 2px, 24px 2px, 2px 24px, 2px 24px, 2px 24px, 2px 24px;
+  background-repeat: no-repeat;
+}
+.intro-film video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.intro-film:fullscreen { width: 100%; height: 100%; display: grid; place-items: center; box-shadow: none; }
+.intro-film:fullscreen video { width: min(100%, calc(100dvh * var(--film-ratio))); height: auto; aspect-ratio: var(--film-ratio); }
 .intro-film button, .film-time {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .3rem;
+  gap: .23rem;
   border-radius: 2rem;
-  padding: 0 .75rem;
-  min-width: 2.15rem;
-  height: 2.15rem;
+  padding: 0 .58rem;
+  min-width: 1.8rem;
+  height: 1.8rem;
   color: inherit;
   background: #fff6e7f2;
   border: 1px solid #60381342;
   box-shadow: 0 2px 7px #16080233;
   transition: background .15s, color .15s;
 }
-.intro-film .icon { width: 1rem; height: 1rem; stroke-width: 1.9; }
+.intro-film .icon { width: .85rem; height: .85rem; stroke-width: 1.9; }
 .intro-film .film-start {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: clamp(2.85rem, 11cqw, 4.25rem);
+  width: clamp(2.25rem, 9cqw, 3.5rem);
   height: auto;
   aspect-ratio: 1;
   padding: 0;
@@ -1206,13 +1227,13 @@ main { overflow: clip; }
 .film-start .icon { width: 43%; height: 43%; }
 .film-bar {
   position: absolute;
-  inset: auto .7rem 1rem;
+  inset: auto .6rem .85rem;
   display: flex;
   align-items: center;
   gap: .35rem;
   transition: opacity .2s;
 }
-.film-time { margin-right: auto; height: 1.8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.film-time { margin-right: auto; height: 1.5rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .film-time:empty { visibility: hidden; }
 .film-bar :is(.film-play, .film-expand) { padding: 0; }
 .intro-film .film-sound:not(.is-muted), .intro-film button:hover { background: var(--film-accent); color: white; }
@@ -1242,13 +1263,13 @@ main { overflow: clip; }
   .film-bar { inset-inline: .45rem; gap: .25rem; }
   .film-bar button { padding: 0; }
   .film-bar button span { display: none; }
-  .film-time { font-size: .7rem; padding: 0 .5rem; }
+  .film-time { font-size: .64rem; padding: 0 .43rem; }
 }
 @container (max-width: 16rem) {
-  .intro-film .film-start { width: 2.3rem; }
+  .intro-film .film-start { width: 1.95rem; }
   .film-bar { inset: auto .3rem .85rem; gap: .15rem; }
-  .film-bar button { min-width: 1.875rem; height: 1.875rem; }
-  .film-time { padding: 0 .36rem; font-size: .66rem; height: 1.5rem; }
+  .film-bar button { min-width: 1.6rem; height: 1.6rem; }
+  .film-time { padding: 0 .32rem; font-size: .61rem; height: 1.3rem; }
 }
 @container (max-width: 13rem) {
   .film-time { display: none; }
