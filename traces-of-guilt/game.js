@@ -345,17 +345,19 @@ function missingHints(index) {
   return investigation.file.hints.slice(0, index).flatMap((_, i) => viewedHints.has(i) ? [] : [i + 1]);
 }
 
-function videoHintLabel(index) {
+function videoHintAction(index) {
   const missing = missingHints(index);
-  if (missing.length) return `힌트 ${missing.join(", ")}번을 먼저 열어 주세요.`;
+  if (missing.length) return `<p>힌트 ${missing.join(", ")}번을 먼저 열어 주세요.</p>`;
   const preview = new Image();
   preview.src = investigation.file.hints[index].poster;
-  return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path fill="currentColor" d="M10 8v8l6-4Z"/></svg>
-    ${viewedHints.has(index) ? "영상 다시 보기" : "영상 보기"}`;
+  return `<button class="hint-watch" type="button" data-hint="${index}" aria-haspopup="dialog">
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8Z"/></svg>
+    <span>${viewedHints.has(index) ? "영상 다시 보기" : "영상 보기"}</span>
+  </button>`;
 }
 
 function playHint(hint, button) {
-  const origin = button.nextElementSibling.querySelector("svg");
+  const origin = button.querySelector("svg");
   const film = createIntroFilm({ src: hint.video, poster: hint.poster }, "핵심힌트", origin);
   spread.append(film);
   film.addEventListener("close", () => {
@@ -371,10 +373,8 @@ function hints(left, right) {
   const cards = investigation.file.hints.map((hint, index) => {
     if (hint.video) {
       return `<div class="hint-card key-hint">
-        <button class="hint-trigger" type="button" data-hint="${index}" aria-haspopup="dialog" aria-describedby="hint-${index}">
-          ${icon("key")} 힌트 ${index + 1} <strong>핵심힌트</strong>
-        </button>
-        <p id="hint-${index}" aria-live="polite">${videoHintLabel(index)}</p>
+        <div class="key-heading">${icon("key")} 힌트 ${index + 1} <strong>핵심힌트</strong></div>
+        <div id="hint-${index}" data-video-index="${index}" aria-live="polite">${videoHintAction(index)}</div>
       </div>`;
     }
     const shown = viewedHints.has(index);
@@ -1257,21 +1257,17 @@ reader.addEventListener("click", event => {
     const index = Number(button.dataset.hint);
     const hint = investigation.file.hints[index];
     if (hint.video) {
-      const missing = missingHints(index);
-      if (missing.length) {
-        spread.querySelector(`[data-hint="${missing[0] - 1}"]`).focus();
-        return;
-      }
+      if (missingHints(index).length) return;
       viewedHints.add(index);
-      button.nextElementSibling.innerHTML = videoHintLabel(index);
+      button.querySelector("span").textContent = "영상 다시 보기";
       playHint(hint, button);
     } else if (!viewedHints.has(index)) {
       confirmReveal(`힌트 ${index + 1}번을 확인하시겠습니까?`, () => {
         viewedHints.add(index);
         button.setAttribute("aria-expanded", "true");
         button.nextElementSibling.setAttribute("aria-hidden", "false");
-        const key = spread.querySelector(".key-hint button");
-        if (key) key.nextElementSibling.innerHTML = videoHintLabel(Number(key.dataset.hint));
+        const key = spread.querySelector("[data-video-index]");
+        if (key) key.innerHTML = videoHintAction(Number(key.dataset.videoIndex));
       });
     }
   } else if (button.hasAttribute("data-light")) {
