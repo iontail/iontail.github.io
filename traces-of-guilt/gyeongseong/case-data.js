@@ -1,6 +1,8 @@
 export const gyeongseong = {
   title: "경성의 밤",
   scene: {
+    title: "사진관 전경",
+    image: "gyeongseong/main.png",
     period: "일제강점기 · 경성",
     video: {
       src: "gyeongseong/Gyeongseong.mp4",
