@@ -1,7 +1,7 @@
 import { createIntroFilm } from "./intro-film.js?v=cinema";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=darkroom-thermometer";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=darkroom-prints";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
