@@ -1,7 +1,7 @@
 import { createIntroFilm } from "./intro-film.js?v=cinema";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=studio";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=hints";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -307,6 +307,12 @@ function evidence(paper, index) {
 
 function hints(left, right) {
   const cards = investigation.file.hints.map((hint, index) => {
+    if (!hint.trim()) {
+      return `<div class="hint-card">
+        <span class="hint-trigger">${icon("seal")} 힌트 ${index + 1}</span>
+        <p>준비 중</p>
+      </div>`;
+    }
     const shown = viewedHints.has(index);
     return `<div class="hint-card">
       <button class="hint-trigger" type="button" data-hint="${index}" aria-expanded="${shown}" aria-controls="hint-${index}">${icon("seal")} 힌트 ${index + 1}</button>

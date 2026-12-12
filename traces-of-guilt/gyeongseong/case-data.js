@@ -11,6 +11,7 @@ export const gyeongseong = {
     description: ["해가 저문 경성. 큰길에 불이 하나둘 켜지고, 그 너머 골목은 어둠에 잠깁니다."]
   },
   clues: [],
+  hints: ["", "", "", ""],
   suspects: [
     { id: "yun-deoksu", name: "윤덕수", portrait: "gyeongseong/suspects/yun-deoksu.png", role: "사진관 주인 · 46세", relationship: "이점례의 고용주" },
     { id: "choi-byeongho", name: "최병호", portrait: "gyeongseong/suspects/choi-byeongho.png", role: "사진관 손님 · 30세", relationship: "한옥순의 남편" },
