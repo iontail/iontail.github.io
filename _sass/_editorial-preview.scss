@@ -221,13 +221,15 @@
   .kosum-section { border-top: 1px solid var(--line); }
   .kosum-abstract h2, .kosum-section h2 {
     margin: 0 0 16px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text);
-    font: 500 var(--section-size)/1.14 var(--type-reading); letter-spacing: -.035em;
+    font: 500 var(--section-size)/1.14 var(--type-reading); letter-spacing: -.035em; text-align: center;
   }
   .kosum-abstract p, .kosum-section-note, .kosum-eval-summary {
-    max-width: 70ch; padding: 0; border: 0; background: none; margin: 0 0 14px; color: var(--text);
+    max-width: 39rem; margin: 0 auto 14px;
+    padding: 0; border: 0; background: none; color: var(--text);
     font: 400 var(--body-size)/1.6 var(--type-reading); overflow-wrap: anywhere;
   }
   .kosum-abstract p:first-of-type { font-size: 1rem; line-height: 1.55; }
+  .kosum-section-note { text-align: center; text-wrap: balance; }
   .kosum-pipeline {
     margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel);
   }
