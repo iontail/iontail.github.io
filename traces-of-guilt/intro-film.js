@@ -16,7 +16,6 @@ export function createIntroFilm({ src, poster }, title) {
             <path class="film-pause" stroke-width="4" d="M8 5v14M16 5v14"/>
           </svg>
         </button>
-        <input type="range" min="0" step="0.1" value="0" aria-label="영상 재생 위치" disabled>
         <span class="film-time"></span>
         <button type="button" class="film-sound" aria-label="음소거">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -29,6 +28,7 @@ export function createIntroFilm({ src, poster }, title) {
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6"/></svg>
         </button>
       </div>
+      <input type="range" min="0" step="0.1" value="0" aria-label="영상 재생 위치" disabled>
       <p class="film-error" role="alert" hidden>영상을 재생할 수 없어요. <a href="${src}">원본 열기</a></p>
     </div>`;
 
