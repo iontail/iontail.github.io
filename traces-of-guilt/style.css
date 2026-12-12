@@ -1155,6 +1155,106 @@ main { overflow: clip; }
 .case-intro { --margin: clamp(1rem, 2.55vw, 2.8rem); }
 .case-intro h3 { max-width: 11em; color: #23364a; font-size: clamp(2rem, 3.4vw, 3rem); text-wrap: balance; word-break: keep-all; }
 .case-intro .paper-description { line-height: 1.7; }
+.intro-film-slot { margin-top: clamp(.65rem, 1.3vw, 1.2rem); }
+@media (min-width: 761px) {
+  .case-intro-content:has(.intro-film-slot) { display: flex; flex-direction: column; height: 100%; }
+  .intro-film-slot { flex: 1; container-type: size; min-height: 8rem; }
+  .intro-film-slot .intro-film { width: min(100%, 177.77cqh); margin-inline: auto; }
+}
+.intro-film {
+  --film-accent: #84382e;
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0d0908;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px #321c0a55, 0 4px 12px #44241124;
+  color: #301d15;
+  font: 600 .78rem/1 var(--sans);
+}
+.intro-film:fullscreen { width: 100%; height: 100%; border-radius: 0; }
+.intro-film video { display: block; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+.intro-film button, .film-time {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  border-radius: 2rem;
+  padding: 0 .75rem;
+  min-width: 2.15rem;
+  height: 2.15rem;
+  color: inherit;
+  background: #fff6e7f2;
+  border: 1px solid #60381342;
+  box-shadow: 0 2px 7px #16080233;
+  transition: background .15s, color .15s;
+}
+.intro-film .icon { width: 1rem; height: 1rem; stroke-width: 1.9; }
+.intro-film .film-start {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(2.85rem, 11cqw, 4.25rem);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--film-accent);
+}
+.film-start .icon { width: 43%; height: 43%; }
+.film-bar {
+  position: absolute;
+  inset: auto .7rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  transition: opacity .2s;
+}
+.film-time { margin-right: auto; height: 1.8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.film-time:empty { visibility: hidden; }
+.film-bar :is(.film-play, .film-expand) { padding: 0; }
+.intro-film .film-sound:not(.is-muted), .intro-film button:hover { background: var(--film-accent); color: white; }
+.intro-film .film-sound:hover { background: #60251e; }
+.intro-film:not(.is-playing) .film-pause, .intro-film.is-playing .film-triangle,
+.film-sound.is-muted .film-waves, .film-sound:not(.is-muted) .film-cross { display: none; }
+.intro-film input {
+  position: absolute;
+  inset: auto 0 0;
+  appearance: none;
+  margin: 0;
+  width: 100%;
+  height: 1rem;
+  cursor: pointer;
+  background: linear-gradient(to right, #d89165 var(--played, 0%), #fff4e763 0) bottom / 100% 4px no-repeat;
+  accent-color: var(--film-accent);
+}
+.intro-film input::-webkit-slider-thumb { appearance: none; width: 1px; height: 1px; }
+.intro-film input::-moz-range-thumb { width: 1px; height: 1px; border: 0; }
+.intro-film input:focus-visible { outline-offset: -3px; }
+.film-error { position: absolute; inset: 0; display: grid; place-content: center; gap: .75rem; text-align: center; background: #20140f; color: var(--ivory); }
+.intro-film.is-playing:not(.show-controls) .film-bar:not(:has(:focus-visible)) {
+  pointer-events: none;
+  opacity: 0;
+}
+@container (max-width: 26rem) {
+  .film-bar { inset-inline: .45rem; gap: .25rem; }
+  .film-bar button { padding: 0; }
+  .film-bar button span { display: none; }
+  .film-time { font-size: .7rem; padding: 0 .5rem; }
+}
+@container (max-width: 16rem) {
+  .intro-film .film-start { width: 2.3rem; }
+  .film-bar { inset: auto .3rem .85rem; gap: .15rem; }
+  .film-bar button { min-width: 1.875rem; height: 1.875rem; }
+  .film-time { padding: 0 .36rem; font-size: .66rem; height: 1.5rem; }
+}
+@container (max-width: 13rem) {
+  .film-time { display: none; }
+  .film-bar { justify-content: center; }
+}
+
 .draft-page { display: grid; place-items: center; color: #745441; font-size: .9rem; text-align: center; }
 .case-objective { margin-top: .8rem; color: #3d4a4d; font-weight: 700; font-size: .9rem; line-height: 1.65; word-break: keep-all; }
 .overview-index { margin: .85rem 0; color: #5d452d; }

@@ -1,6 +1,7 @@
+import { createIntroFilm } from "./intro-film.js";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=gyeongseong";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=gyeongseong-teaser";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -107,7 +108,7 @@ const durationParts = seconds => [Math.floor(seconds / 3600), Math.floor(seconds
 const suspectLabel = suspect => `${investigation.file.suspects.indexOf(suspect) + 1}번 용의자`;
 const clueSpread = clue => Math.ceil(clue / 2);
 const backgroundVolume = () => spread.querySelector(".solution-youtube") ||
-  spread.querySelector(".solution-video")?.paused === false ? 0 : volumeControl.valueAsNumber / 100;
+  spread.querySelector("video")?.paused === false ? 0 : volumeControl.valueAsNumber / 100;
 
 function updateClock() {
   const seconds = completedSeconds ?? elapsedSeconds();
@@ -278,6 +279,10 @@ function overview(left, right) {
       <ol class="clue-index">${clueLinks.map(({ sheetIndex, clueNumber, action }) => `<li><button type="button" data-clue="${sheetIndex}">
         <span>${number(clueNumber)}</span><span>${action}</span></button></li>`).join("")}</ol>
     </details>` : ""}</div>`;
+  if (scene.video) {
+    const intro = left.querySelector(".case-intro-content");
+    intro.append(createIntroFilm(scene.video, title));
+  }
   if (scene.image) {
     right.classList.add("art-page");
     right.innerHTML = `${sheetHeading(scene.title, scene.image)}
@@ -662,10 +667,10 @@ function showPage(page, animate = true, clue) {
   const pageChanged = !outgoing || contentPage !== Math.max(0, activePage);
   let incoming = outgoing;
   if (pageChanged) {
-    outgoing?.querySelector(".solution-video")?.pause();
+    outgoing?.querySelector("video")?.pause();
     incoming = renderPage(contentPage);
     spread.replaceChildren(incoming);
-    if (activePage === answerPage() || page === answerPage()) updateVolume();
+    updateVolume();
     if (animate && outgoing) turnPage(outgoing, incoming, page > activePage, nextClue);
   }
   activePage = page;
@@ -849,6 +854,7 @@ async function travel(toDesk) {
 async function foldBook(opening) {
   const reduced = motionPreference.matches;
   if (!opening) {
+    spread.querySelector("video")?.pause();
     for (const dialog of [submissionConfirm, suspectPicker, answerConfirm, hintConfirm]) {
       if (dialog.open) dialog.close();
     }
@@ -1035,7 +1041,7 @@ document.addEventListener("keydown", event => {
     event.preventDefault();
     selectRecord(selectedRecord + step);
   } else if (bookState === "open") {
-    if (target.isContentEditable || target.closest("input, select, textarea, video")) return;
+    if (target.isContentEditable || target.closest("input, select, textarea, video, .intro-film")) return;
     if (space && target.closest(".answer-page")) return;
     if (space && target.closest("button, summary, [role='button']")) return;
     event.preventDefault();
