@@ -1,7 +1,7 @@
 import { createIntroFilm } from "./intro-film.js?v=cinema";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=hints";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=investigation";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -84,6 +84,7 @@ const lockedRecord = 2;
 const recordPin = "0416";
 const recordState = index => index === 0 ? "closed" : "open";
 const viewedHints = new Set();
+const viewedCluePages = new Set();
 let activePage = overviewPage;
 let activeClue;
 const recordFromHash = () => records.findIndex(record => record.hash === location.hash);
@@ -95,7 +96,6 @@ let bookState = initialRecord === lockedRecord || location.hash === "#investigat
 let desiredState = bookState;
 let moving = false;
 let readerZoom;
-let selectedHint;
 let attemptStartedAt;
 let completedSeconds = null;
 let submittedSuspect;
@@ -295,10 +295,10 @@ function overview(left, right) {
 }
 
 function evidence(paper, index) {
-  const clue = investigation.sheets[index - 1];
+  const clue = investigation.sheets[index - 1] ?? (investigation.sheets.length === 1 ? investigation.file.scene : null);
   if (!clue) return;
   paper.classList.add("art-page");
-  paper.dataset.clue = index;
+  if (clue.sheetIndex) paper.dataset.clue = index;
   const art = clue.map
     ? sceneArt(clue.title, clue.image, clue.map)
     : `<div class="art-window"><figure class="art-board">${illustration(clue.title, clue.image)}</figure></div>`;
@@ -307,16 +307,10 @@ function evidence(paper, index) {
 
 function hints(left, right) {
   const cards = investigation.file.hints.map((hint, index) => {
-    if (!hint.trim()) {
-      return `<div class="hint-card">
-        <span class="hint-trigger">${icon("seal")} 힌트 ${index + 1}</span>
-        <p>준비 중</p>
-      </div>`;
-    }
     const shown = viewedHints.has(index);
     return `<div class="hint-card">
       <button class="hint-trigger" type="button" data-hint="${index}" aria-expanded="${shown}" aria-controls="hint-${index}">${icon("seal")} 힌트 ${index + 1}</button>
-      <p id="hint-${index}" aria-hidden="${!shown}">${hint}</p>
+      <p id="hint-${index}" aria-hidden="${!shown}">${hint.trim() || "준비 중"}</p>
     </div>`;
   });
   left.classList.add("hint-page");
@@ -407,10 +401,11 @@ function solution(layout) {
   const youtubeId = /^[\w-]{11}$/.test(video?.youtubeId ?? "") ? video.youtubeId : null;
   const hasVideo = youtubeId || video?.src || video?.poster;
   const videoTitle = video?.title ?? "사건 재구성 영상";
+  const castOnly = !hasVideo && !cipher && !steps.length && !story.length;
   const successful = submittedSuspect.id === suspectId;
   const verdict = `${practice ? "시연 지목" : "범인 검거"} ${successful ? "성공" : "실패"}`;
   const [hours, minutes, seconds] = durationParts(completedSeconds);
-  layout.innerHTML = `<section class="paper answer-page" aria-labelledby="solution-title">
+  layout.innerHTML = `<section class="paper answer-page${castOnly ? " cast-preview" : ""}" aria-labelledby="solution-title">
     <div class="solution-content">
       <header class="solution-heading">
         <div class="solution-title-line">
@@ -660,6 +655,18 @@ function stepSpread(step) {
   showPage(activePage + step);
 }
 
+function confirmReveal(question, reveal) {
+  if (hintConfirm.open) return;
+  hintQuestion.textContent = question;
+  hintConfirm.onsubmit = event => {
+    if (event.submitter?.value !== "yes") return;
+    event.preventDefault();
+    hintConfirm.close("yes");
+    reveal();
+  };
+  hintConfirm.showModal();
+}
+
 function showPage(page, animate = true, clue) {
   if (page < overviewPage || page > lastPage()) return;
   if (page === activePage && spread.hasChildNodes()) {
@@ -668,6 +675,15 @@ function showPage(page, animate = true, clue) {
       updateNavigation();
       focusSheet(spread.firstElementChild);
     }
+    return;
+  }
+  const nextClue = clue ?? (page > 0 && page <= investigation.evidencePages ? page * 2 - 1 : undefined);
+  if (nextClue && investigation.file.confirmClues && !viewedCluePages.has(page)) {
+    const target = investigation.sheets[nextClue - 1];
+    confirmReveal(`‘${target.title}’ 단서를 확인하시겠습니까?`, () => {
+      viewedCluePages.add(page);
+      showPage(page, animate, clue);
+    });
     return;
   }
   if (page === answerPage() && investigation.file.answer && completedSeconds === null) {
@@ -679,7 +695,6 @@ function showPage(page, animate = true, clue) {
   const reading = page !== overviewPage;
   if (animate && outgoing && reading !== desk.classList.contains("is-reading")) setReadingLayout(reading);
   const contentPage = Math.max(0, page);
-  const nextClue = clue ?? (page > 0 && page <= investigation.evidencePages ? page * 2 - 1 : undefined);
   const pageChanged = !outgoing || contentPage !== Math.max(0, activePage);
   let incoming = outgoing;
   if (pageChanged) {
@@ -699,6 +714,7 @@ function showStage(stage) {
   if (stage !== "closed" && hintConfirm.open) hintConfirm.close("no");
   if (stage === "shelf") {
     viewedHints.clear();
+    viewedCluePages.clear();
   }
   entrance.hidden = stage !== "entrance";
   library.hidden = stage !== "shelf";
@@ -1164,10 +1180,12 @@ reader.addEventListener("click", event => {
     heading.focus({ preventScroll: true });
   } else if (button.hasAttribute("data-hint")) {
     const index = Number(button.dataset.hint);
-    if (viewedHints.has(index) || hintConfirm.open) return;
-    selectedHint = index;
-    hintQuestion.textContent = `힌트 ${index + 1}번을 확인하시겠습니까?`;
-    hintConfirm.showModal();
+    if (viewedHints.has(index)) return;
+    confirmReveal(`힌트 ${index + 1}번을 확인하시겠습니까?`, () => {
+      viewedHints.add(index);
+      button.setAttribute("aria-expanded", "true");
+      document.getElementById(button.getAttribute("aria-controls")).setAttribute("aria-hidden", "false");
+    });
   } else if (button.hasAttribute("data-zoom")) {
     const paper = button.closest(".paper");
     const art = button.querySelector("img") ?? paper.querySelector(".illustration");
@@ -1180,7 +1198,7 @@ function showArt(art, filename = "", href = art.src) {
   viewer.querySelector("h2").textContent = art.alt;
   viewerDownload.href = href;
   viewerDownload.download = filename;
-  viewerScale.hidden = investigation.file !== alpineLodge;
+  viewerScale.hidden = investigation.file === caseFile;
   setViewerScale(false);
   viewerArt.replaceChildren(art.cloneNode(true));
   viewer.showModal();
@@ -1197,7 +1215,7 @@ viewerScale.addEventListener("click", () => setViewerScale(!viewerArt.classList.
 
 function renderSuspects() {
   const { answer, suspects } = investigation.file;
-  suspectPicker.classList.toggle("alpine-suspect-picker", investigation.file === alpineLodge);
+  suspectPicker.classList.toggle("full-length-picker", investigation.file !== caseFile);
   suspectForm.querySelector("#suspect-prompt").textContent = answer?.question ?? "";
   suspectForm.querySelector(".suspect-practice").hidden = !answer?.practice;
   if (!answer) {
@@ -1268,15 +1286,6 @@ submissionConfirm.querySelector("form").addEventListener("submit", event => {
   submissionConfirm.close("yes");
   suspectPicker.close();
   showPage(answerPage());
-});
-
-hintConfirm.querySelector("form").addEventListener("submit", event => {
-  if (event.submitter?.value !== "yes") return;
-  const button = spread.querySelector(`.hint-trigger[data-hint="${selectedHint}"]`);
-  if (!button) return;
-  viewedHints.add(selectedHint);
-  button.setAttribute("aria-expanded", "true");
-  document.getElementById(button.getAttribute("aria-controls")).setAttribute("aria-hidden", "false");
 });
 
 viewer.addEventListener("close", () => viewerArt.replaceChildren());

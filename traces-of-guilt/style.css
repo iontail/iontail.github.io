@@ -1659,7 +1659,7 @@ body:has(.intro-film:modal) { overflow: hidden; }
   pointer-events: none;
 }
 .suspect-portrait img { display: block; width: 100%; height: calc(var(--portrait-height) * 1.11); object-fit: contain; filter: drop-shadow(.28rem .2rem .25rem #321d1970); }
-.alpine-suspect-picker .suspect-portrait img { height: 100%; }
+.full-length-picker .suspect-portrait img { height: 100%; }
 .suspect-number { display: grid; min-height: 2.9rem; place-items: center; padding: .34rem; text-align: center; font: 700 clamp(.76rem, 1.7vw, 1.05rem)/1.38 var(--archive-serif); word-break: keep-all; }
 .suspect-check {
   position: absolute;
@@ -1869,6 +1869,7 @@ body:has(.intro-film:modal) { overflow: hidden; }
   background-blend-mode: multiply;
 }
 .solution-portrait img { width: 82%; height: 87%; object-fit: contain; }
+.cast-preview .solution-portrait img { height: calc(100% - 3rem); margin-top: 2.3rem; }
 .solution-portrait-label {
   position: absolute;
   inset: .45rem auto auto .45rem;
