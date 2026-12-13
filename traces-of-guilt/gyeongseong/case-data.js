@@ -29,7 +29,12 @@ export const gyeongseong = {
       redLightImage: "gyeongseong/darkroom.png?v=prints"
     }
   ],
-  hints: ["", "", "", { video: "gyeongseong/letter-pov.mp4", poster: "gyeongseong/letter-preview.jpg" }],
+  hints: [
+    "인화실에 걸려 있는 사진 속 인물들을 자세히 살펴보세요.",
+    "초동 수사 기록을 다시 살펴보세요. 당시 상황에서 가장 자연스럽게 범행을 저지를 수 있었던 사람은 누구일까요?",
+    "피해자에게는 다른 사람들과 구별되는 특별한 점이 있었습니다. 인화실의 조명을 바꿔 가며 관찰하고, 다른 단서들과 연결 지어 그 특징이 무엇인지 추리해 보세요.",
+    { video: "gyeongseong/letter-pov.mp4", poster: "gyeongseong/letter-preview.jpg" }
+  ],
   suspects: [
     { id: "yun-deoksu", name: "윤덕수", portrait: "gyeongseong/suspects/yun-deoksu.png", role: "사진관 주인 · 46세", relationship: "이점례의 고용주" },
     { id: "choi-byeongho", name: "사이 마사히로", portrait: "gyeongseong/suspects/choi-byeongho.png", role: "조선총독부 외사과 직원 · 30세", relationship: "한옥순의 남편" },
