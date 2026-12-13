@@ -1384,6 +1384,27 @@ body:has(.intro-film:modal) { overflow: hidden; }
 
 .scene-map { container-type: inline-size; }
 .scene-plane { position: relative; width: 100%; }
+.photo-cabinet { position: relative; }
+.photo-cabinet button {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.photo-cabinet button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  outline: 2px solid #ffe1a0;
+  box-shadow: 0 0 0 3px #49311b, 0 2px 9px #271306;
+}
+.print-page .art-board {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  background: #39281f;
+}
+.print-page .illustration { height: 100%; object-fit: contain; }
+@container (max-width: 32rem) {
+  .location-layout .art-page[data-clue] .marker .marker-label { display: none; }
+  .location-layout .art-page[data-clue] .marker .marker-short { display: grid; padding-inline: .35rem; }
+}
 
 .illustration { display: block; width: 100%; height: auto; overflow: hidden; }
 
@@ -2286,6 +2307,9 @@ body:has(.viewer[open], .record-lock[open], .hint-confirm[open], .answer-confirm
   .overview-index { margin-block: .45rem; }
   .art-page, .hint-page { --margin: clamp(.8rem, 3.6vw, 1.5rem); }
   .art-page.paper-right { padding-inline-start: var(--margin); }
+  .print-page .sheet-heading, .location-layout .sheet-heading { gap: .25rem; }
+  .print-page .sheet-actions button { min-width: 2rem; }
+  .location-layout .sheet-location { font-size: .65rem; }
   .spread::after, .opening-overlay::before { left: 0; transform: none; }
   .spread::before { clip-path: polygon(0 0, 100% 0, 100% 90%, 95% 100%, 4% 100%, 0 90%); }
   .turn-leaf { left: 0; width: 100%; }

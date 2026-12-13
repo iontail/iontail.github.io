@@ -1,7 +1,7 @@
 import { createIntroFilm } from "./intro-film.js?v=film-genie";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=gs-hints-123";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=gs-five-clues";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -297,6 +297,50 @@ function overview(left, right) {
   }
 }
 
+function photoCabinet(left, right, clue) {
+  const cabinet = left.querySelector(".art-board");
+  cabinet.classList.add("photo-cabinet");
+  right.classList.add("art-page", "print-page");
+  right.innerHTML = `${sheetHeading("인화 사진", clue.image)}
+    <div class="art-window"><figure class="art-board">
+      <img class="illustration" alt="">
+    </figure></div>`;
+  const heading = right.querySelector("h3");
+  heading.setAttribute("aria-live", "polite");
+  const photo = right.querySelector("img");
+  const download = right.querySelector("[data-download]");
+  let selected = 0;
+  function select(index) {
+    selected = (index + clue.prints.length) % clue.prints.length;
+    const id = number(selected + 1);
+    heading.textContent = photo.alt = `인화 사진 ${id}`;
+    download.href = photo.src = `${clue.printFolder}/${id}.png`;
+    download.download = `Traces-of-Guilt_인화-사진-${id}.png`;
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", i === selected));
+  }
+  const buttons = clue.prints.map(([x, y, w, h, angle], index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", `인화 사진 ${index + 1} 보기`);
+    Object.assign(button.style, {
+      left: `${x / 16}%`, top: `${y / 12.8}%`, width: `${w / 16}%`, height: `${h / 12.8}%`, rotate: `${angle}deg`
+    });
+    button.onclick = () => {
+      select(index);
+      if (stackedPages.matches) right.scrollIntoView({ block: "nearest" });
+    };
+    cabinet.append(button);
+    return button;
+  });
+  const actions = right.querySelector(".sheet-actions");
+  actions.insertAdjacentHTML("afterbegin", `
+    <button type="button" aria-label="이전 사진">${icon("back")}</button>
+    <button type="button" aria-label="다음 사진">${icon("next")}</button>`);
+  actions.children[0].onclick = () => select(selected - 1);
+  actions.children[1].onclick = () => select(selected + 1);
+  select(0);
+}
+
 function evidence(paper, index) {
   const clue = investigation.sheets[index - 1];
   if (!clue) return;
@@ -553,7 +597,9 @@ function renderPage(page) {
   else {
     if (page === investigation.scenePage) layout.classList.add("location-layout");
     evidence(left, page * 2 - 1);
-    evidence(right, page * 2);
+    const leftClue = investigation.sheets[page * 2 - 2];
+    if (leftClue.prints) photoCabinet(left, right, leftClue);
+    else evidence(right, page * 2);
   }
   return layout;
 }

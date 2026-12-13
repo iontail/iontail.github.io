@@ -2,8 +2,8 @@ export const gyeongseong = {
   title: "경성의 밤",
   scene: {
     locations: [
-      { map: "studio", title: "사진관 실내", image: "gyeongseong/main.png" },
-      { map: "alley", title: "사진관 옆 골목", image: "gyeongseong/alley.png" }
+      { map: "studio", title: "사진관 실내", image: "gyeongseong/main.png?v=gs-five-clues" },
+      { map: "alley", title: "사진관 옆 골목", image: "gyeongseong/studio-alley.png" }
     ],
     period: "일제강점기 · 경성",
     video: {
@@ -19,14 +19,58 @@ export const gyeongseong = {
   confirmClues: true,
   clues: [
     {
-      title: "인화실",
-      confirm: false,
-      action: "인화실",
+      title: "상가 안내도",
+      action: "상가 안내도 보기",
+      mapLabel: "상가 안내도",
+      location: "alley",
+      position: [4, 14],
+      image: "gyeongseong/neighborhood.png"
+    },
+    {
+      title: "수사기록",
+      action: "수사기록 확인하기",
+      mapLabel: "수사기록",
       location: "studio",
-      position: [73, 30],
+      position: [95, 76],
       align: "end",
-      image: "gyeongseong/darkroom-white.png?v=prints",
-      redLightImage: "gyeongseong/darkroom.png?v=prints"
+      image: "gyeongseong/investigation.png"
+    },
+    {
+      title: "인화실",
+      action: "인화실 살펴보기",
+      mapLabel: "인화실",
+      location: "studio",
+      position: [81, 25],
+      align: "end",
+      image: "gyeongseong/darkroom-white.png?v=gs-five-clues",
+      redLightImage: "gyeongseong/darkroom.png?v=gs-five-clues"
+    },
+    {
+      title: "소지품",
+      action: "소지품 살펴보기",
+      mapLabel: "소지품",
+      location: "alley",
+      position: [97, 74],
+      align: "end",
+      image: "gyeongseong/belongings.png"
+    },
+    {
+      title: "사진 보관함",
+      action: "사진 보관함 열기",
+      mapLabel: "보관함",
+      location: "studio",
+      position: [99, 52],
+      align: "end",
+      image: "gyeongseong/photo-storage.png",
+      printFolder: "gyeongseong/prints",
+      // Center, size and rotation on the 1600 × 1280 cabinet.
+      prints: [
+        [976, 277, 175, 116, 1.3], [680, 436, 178, 120, 1.4],
+        [1327, 436, 180, 120, -0.86], [346, 596, 192, 127, 1],
+        [997, 754, 179, 120, -1.53], [952, 914, 96, 129, 2.9],
+        [302, 941, 197, 252, -4.2], [465, 965, 170, 215, 3.3],
+        [754, 984, 246, 164, -2.4], [642, 1090, 235, 49, 3.5]
+      ]
     }
   ],
   hints: [
