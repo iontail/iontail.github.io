@@ -91,6 +91,10 @@ export const gyeongseong = {
   answer: {
     question: "이점례를 살해한 사람은 누구인가요?",
     suspectId: "han-oksun",
+    video: {
+      title: "사건 재구성 영상",
+      youtubeId: "dKZpnlGF7B0"
+    },
     steps: [
       {
         title: "창문 바로 아래",
