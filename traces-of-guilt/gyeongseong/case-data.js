@@ -1,5 +1,5 @@
 function plate(name, alt) {
-  return { image: `gyeongseong/solution/${name}.jpg`, alt, imageRatio: 1.5, frame: [0, 0, 100, 100] };
+  return { image: `gyeongseong/solution/${name}.jpg?v=gs-masahiro-front`, alt, imageRatio: 1.5, frame: [0, 0, 100, 100] };
 }
 
 export const gyeongseong = {
@@ -45,8 +45,8 @@ export const gyeongseong = {
       location: "studio",
       position: [81, 25],
       align: "end",
-      image: "gyeongseong/darkroom-white.png?v=gs-five-clues",
-      redLightImage: "gyeongseong/darkroom.png?v=gs-five-clues"
+      image: "gyeongseong/darkroom-white.png?v=gs-masahiro-front",
+      redLightImage: "gyeongseong/darkroom.png?v=gs-masahiro-front"
     },
     {
       title: "소지품",
@@ -55,7 +55,7 @@ export const gyeongseong = {
       location: "alley",
       position: [97, 74],
       align: "end",
-      image: "gyeongseong/belongings.png"
+      image: "gyeongseong/belongings.png?v=gs-masahiro-front"
     },
     {
       title: "사진 보관함",
@@ -80,7 +80,7 @@ export const gyeongseong = {
     "인화실에 걸려 있는 사진 속 인물들을 자세히 살펴보세요.",
     "초동 수사 기록을 다시 살펴보세요. 당시 상황에서 가장 자연스럽게 범행을 저지를 수 있었던 사람은 누구일까요?",
     "피해자에게는 다른 사람들과 구별되는 특별한 점이 있었습니다. 인화실의 조명을 바꿔 가며 관찰하고, 다른 단서들과 연결 지어 그 특징이 무엇인지 추리해 보세요.",
-    { video: "gyeongseong/letter-pov.mp4", poster: "gyeongseong/letter-preview.jpg" }
+    { video: "gyeongseong/letter-pov.mp4?v=gs-masahiro-front", poster: "gyeongseong/letter-preview.jpg?v=gs-masahiro-front" }
   ],
   suspects: [
     { id: "yun-deoksu", name: "윤덕수", portrait: "gyeongseong/suspects/yun-deoksu.png", role: "사진관 주인 · 46세", relationship: "이점례의 고용주" },
@@ -175,7 +175,7 @@ export const gyeongseong = {
       },
       {
         title: "인화실로 돌아가 볼까요?",
-        image: "gyeongseong/darkroom-white.png?v=gs-five-clues", alt: "인화실 건조줄 왼쪽에서 두 번째에 걸린 두 남자의 사진",
+        image: "gyeongseong/darkroom-white.png?v=gs-masahiro-front", alt: "인화실 건조줄 왼쪽에서 두 번째에 걸린 두 남자의 사진",
         frame: [7, 0, 84, 70], circles: [[35.4, 22.4, 5.7, 5.6]],
         text: "이번에는 약품병 너머 건조줄에 걸린 사진을 살펴봐요. 왼쪽에서 두 번째 사진에 낯익은 얼굴이 하나 있어요."
       },
@@ -187,7 +187,7 @@ export const gyeongseong = {
       {
         title: "오른쪽 눈썹을 가로지른 흉터",
         ...plate("brows", "뉴욕항에서 모자를 쓴 남자와 점례가 가지고 있던 부부 사진 속 남편의 오른쪽 눈썹"),
-        circles: [[17, 41.5, 4.3, 6.6], [77.7, 44.7, 4.3, 6.6]],
+        circles: [[15.5, 39.5, 4.1, 6.6], [77.8, 39.9, 4.3, 6.6]],
         text: "점례의 소지품에 있던 부부 사진을 옆에 놓아 봐요. 두 남자 모두 오른쪽 눈썹 바깥이 비스듬히 끊겨 있어요. 옅은 흉터의 위치와 기울기까지 같죠."
       },
       {
