@@ -299,20 +299,27 @@ function overview(left, right) {
 function photoCabinet(left, right, clue) {
   const cabinet = left.querySelector(".art-board");
   cabinet.classList.add("photo-cabinet");
-  right.classList.add("art-page", "print-page");
-  right.innerHTML = `${sheetHeading("인화 사진", clue.image)}
-    <div class="art-window"><figure class="art-board">
-      <img class="illustration" alt="">
-    </figure></div>`;
-  const heading = right.querySelector("h3");
-  heading.setAttribute("aria-live", "polite");
-  const photo = right.querySelector("img");
-  const download = right.querySelector("[data-download]");
-  let selected = 0;
+  let selected;
   function select(index) {
     selected = (index + clue.prints.length) % clue.prints.length;
     const id = number(selected + 1);
-    heading.textContent = photo.alt = `인화 사진 ${id}`;
+    if (!right.firstElementChild) {
+      right.classList.add("art-page", "print-page");
+      right.innerHTML = `${sheetHeading("인화 사진", clue.image)}
+        <div class="art-window"><figure class="art-board">
+          <img class="illustration" alt="">
+        </figure></div>`;
+      right.querySelector("h3").setAttribute("aria-live", "polite");
+      const actions = right.querySelector(".sheet-actions");
+      actions.insertAdjacentHTML("afterbegin", `
+        <button type="button" aria-label="이전 사진">${icon("back")}</button>
+        <button type="button" aria-label="다음 사진">${icon("next")}</button>`);
+      actions.children[0].onclick = () => select(selected - 1);
+      actions.children[1].onclick = () => select(selected + 1);
+    }
+    const photo = right.querySelector("img");
+    const download = right.querySelector("[data-download]");
+    right.querySelector("h3").textContent = photo.alt = `인화 사진 ${id}`;
     download.href = photo.src = `${clue.printFolder}/${id}.png`;
     download.download = `Traces-of-Guilt_인화-사진-${id}.png`;
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", i === selected));
@@ -321,6 +328,7 @@ function photoCabinet(left, right, clue) {
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("aria-label", `인화 사진 ${index + 1} 보기`);
+    button.setAttribute("aria-pressed", "false");
     Object.assign(button.style, {
       left: `${x / 16}%`, top: `${y / 12.8}%`, width: `${w / 16}%`, height: `${h / 12.8}%`, rotate: `${angle}deg`
     });
@@ -331,13 +339,6 @@ function photoCabinet(left, right, clue) {
     cabinet.append(button);
     return button;
   });
-  const actions = right.querySelector(".sheet-actions");
-  actions.insertAdjacentHTML("afterbegin", `
-    <button type="button" aria-label="이전 사진">${icon("back")}</button>
-    <button type="button" aria-label="다음 사진">${icon("next")}</button>`);
-  actions.children[0].onclick = () => select(selected - 1);
-  actions.children[1].onclick = () => select(selected + 1);
-  select(0);
 }
 
 function evidence(paper, index) {
