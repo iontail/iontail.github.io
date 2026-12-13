@@ -25,8 +25,8 @@ export const gyeongseong = {
       title: "상가 안내도",
       action: "상가 안내도 보기",
       mapLabel: "상가 안내도",
-      location: "alley",
-      position: [4, 14],
+      location: "studio",
+      position: [3, 92],
       image: "gyeongseong/neighborhood.png"
     },
     {
@@ -34,7 +34,7 @@ export const gyeongseong = {
       action: "수사기록 확인하기",
       mapLabel: "수사기록",
       location: "studio",
-      position: [95, 76],
+      position: [97, 92],
       align: "end",
       image: "gyeongseong/investigation.png"
     },
@@ -53,8 +53,8 @@ export const gyeongseong = {
       action: "소지품 살펴보기",
       mapLabel: "소지품",
       location: "alley",
-      position: [97, 74],
-      align: "end",
+      position: [63, 71],
+      compactPosition: [65, 73],
       image: "gyeongseong/belongings.png?v=gs-masahiro-front"
     },
     {

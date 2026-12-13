@@ -1467,6 +1467,10 @@ body:has(.intro-film:modal) { overflow: hidden; }
   .art-page[data-clue] .marker .marker-label { display: none; }
   .art-page[data-clue] .marker .marker-short { display: grid; padding-inline: .4rem; }
 }
+@container (max-width: 13rem) {
+  .location-layout .art-page[data-clue] .marker .marker-short { display: none; }
+  .location-layout .art-page[data-clue] .marker .marker-number { min-width: 1.625rem; }
+}
 
 .art-controls { display: flex; align-items: center; gap: .4rem; margin-inline-start: auto; }
 .sheet-actions { gap: .12rem; flex: none; }
