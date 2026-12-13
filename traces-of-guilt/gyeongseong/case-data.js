@@ -20,7 +20,6 @@ export const gyeongseong = {
     ],
     objective: "창문 하나를 사이에 두고 그날 밤 무슨 일이 벌어졌을까요?"
   },
-  confirmClues: true,
   clues: [
     {
       title: "상가 안내도",

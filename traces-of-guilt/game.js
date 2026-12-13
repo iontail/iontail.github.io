@@ -1,7 +1,7 @@
 import { createIntroFilm } from "./intro-film.js?v=film-genie";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=gs-answer-1";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=gs-direct-clues";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -86,7 +86,6 @@ const lockedRecord = 2;
 const recordPin = "0416";
 const recordState = index => index === 0 ? "closed" : "open";
 const viewedHints = new Set();
-const viewedCluePages = new Set();
 const redLightSheets = new Set();
 let activePage = overviewPage;
 let activeClue;
@@ -773,9 +772,9 @@ function stepSpread(step) {
   showPage(activePage + step);
 }
 
-function confirmReveal(question, reveal) {
+function confirmHint(index, reveal) {
   if (hintConfirm.open) return;
-  hintQuestion.textContent = question;
+  hintQuestion.textContent = `힌트 ${index + 1}번을 확인하시겠습니까?`;
   hintConfirm.onsubmit = event => {
     if (event.submitter?.value !== "yes") return;
     event.preventDefault();
@@ -796,14 +795,6 @@ function showPage(page, animate = true, clue) {
     return;
   }
   const nextClue = clue ?? (page > 0 && page <= investigation.evidencePages ? page * 2 - 1 : undefined);
-  const target = investigation.sheets[nextClue - 1];
-  if (target && (target.confirm ?? investigation.file.confirmClues) && page > investigation.scenePage && !viewedCluePages.has(page)) {
-    confirmReveal(`‘${target.title}’ 단서를 확인하시겠습니까?`, () => {
-      viewedCluePages.add(page);
-      showPage(page, animate, clue);
-    });
-    return;
-  }
   if (page === answerPage() && investigation.file.answer && completedSeconds === null) {
     if (!answerConfirm.open) answerConfirm.showModal();
     return;
@@ -832,7 +823,6 @@ function showStage(stage) {
   if (stage !== "closed" && hintConfirm.open) hintConfirm.close("no");
   if (stage === "shelf") {
     viewedHints.clear();
-    viewedCluePages.clear();
     redLightSheets.clear();
   }
   entrance.hidden = stage !== "entrance";
@@ -1302,14 +1292,17 @@ reader.addEventListener("click", event => {
   } else if (button.hasAttribute("data-hint")) {
     const index = Number(button.dataset.hint);
     const hint = investigation.file.hints[index];
-    if (hint.video) {
-      if (missingHints(index).length) return;
-      viewedHints.add(index);
-      button.querySelector("span").textContent = "영상 다시 보기";
-      playHint(hint, button);
-    } else if (!viewedHints.has(index)) {
-      confirmReveal(`힌트 ${index + 1}번을 확인하시겠습니까?`, () => {
+    if (hint.video && missingHints(index).length) return;
+    if (viewedHints.has(index)) {
+      if (hint.video) playHint(hint, button);
+    } else {
+      confirmHint(index, () => {
         viewedHints.add(index);
+        if (hint.video) {
+          button.querySelector("span").textContent = "영상 다시 보기";
+          playHint(hint, button);
+          return;
+        }
         button.setAttribute("aria-expanded", "true");
         button.nextElementSibling.setAttribute("aria-hidden", "false");
         const key = spread.querySelector("[data-video-index]");
