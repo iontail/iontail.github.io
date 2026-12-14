@@ -1155,10 +1155,9 @@ main { overflow: clip; }
 .case-intro { --margin: clamp(1rem, 2.55vw, 2.8rem); }
 .case-intro h3 { max-width: 11em; color: #23364a; font-size: clamp(2rem, 3.4vw, 3rem); text-wrap: balance; word-break: keep-all; }
 .case-intro .paper-description { line-height: 1.7; }
-/* The teaser has 77px of letterboxing at each edge of its 1080p frame. */
 .film-page { --margin: clamp(1.2rem, 2vw, 2rem); justify-content: center; }
 .intro-film-slot {
-  --film-ratio: calc(1920 / 926);
+  --film-ratio: calc(16 / 9);
   margin: 6px;
 }
 @media (min-width: 761px) {

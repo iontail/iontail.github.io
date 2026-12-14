@@ -11,8 +11,8 @@ export const gyeongseong = {
     ],
     period: "일제강점기 · 경성",
     video: {
-      src: "gyeongseong/Gyeongseong.mp4",
-      poster: "gyeongseong/teaser.jpg"
+      src: "gyeongseong/CASE03_Intro_Final.mp4",
+      poster: "gyeongseong/CASE03_Intro_Final.jpg"
     },
     description: [
       "경성의 큰길에 가로등이 하나둘 켜질 무렵, 한 골목에서 사진관 직원 이점례가 숨진 채 발견됐습니다. 해당 직원이 일하던 사진관의 창문 바로 아래였습니다.",
