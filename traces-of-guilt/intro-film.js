@@ -1,5 +1,44 @@
 const timeLabel = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
+function setupVolume(group, video) {
+  const button = group.querySelector("button");
+  const slider = group.querySelector("input");
+  const touch = matchMedia("(hover: none)").matches;
+
+  function sync() {
+    const level = video.muted ? 0 : Math.round(video.volume * 100);
+    slider.value = level;
+    slider.style.setProperty("--level", `${level}%`);
+    slider.setAttribute("aria-valuetext", `${level}%`);
+    button.classList.toggle("is-muted", level === 0);
+    button.setAttribute("aria-label", touch ? "영상 음량 조절" : level ? "영상 음소거" : "영상 소리 켜기");
+  }
+
+  if (touch) {
+    const show = open => {
+      group.classList.toggle("is-open", open);
+      button.setAttribute("aria-expanded", String(open));
+    };
+    show(false);
+    button.addEventListener("click", () => show(!group.classList.contains("is-open")));
+    group.addEventListener("focusout", event => {
+      if (!group.contains(event.relatedTarget)) show(false);
+    });
+  } else {
+    group.addEventListener("pointerenter", () => group.classList.add("is-open"));
+    group.addEventListener("pointerleave", () => group.classList.remove("is-open"));
+    button.addEventListener("click", () => { video.muted = !video.muted; });
+  }
+  slider.addEventListener("input", () => {
+    const level = slider.valueAsNumber;
+    if (level) video.volume = level / 100;
+    video.muted = level === 0;
+    sync();
+  });
+  video.addEventListener("volumechange", sync);
+  sync();
+}
+
 export function createIntroFilm({ src, poster }, title, origin) {
   const label = origin ? title + " 영상" : title + " 소개 영상";
   const slot = document.createElement("div");
@@ -21,19 +60,22 @@ export function createIntroFilm({ src, poster }, title, origin) {
           </svg>
         </button>
         <span class="film-time"></span>
-        <button type="button" class="film-sound" aria-label="음소거">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 9h4l5-4v14l-5-4H3Z"/>
-            <path class="film-waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
-            <path class="film-cross" d="m16 9 6 6m0-6-6 6"/>
-          </svg><span>음소거</span>
-        </button>
+        <div class="film-volume">
+          <button type="button" class="film-sound" aria-label="영상 음소거">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9h4l5-4v14l-5-4H3Z"/>
+              <path class="film-waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+              <path class="film-cross" d="m16 9 6 6m0-6-6 6"/>
+            </svg>
+          </button>
+          <input type="range" min="0" max="100" value="100" aria-label="영상 음량">
+        </div>
         <button type="button" class="film-expand" aria-label="영상 확대" aria-expanded="false">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="film-enlarge" d="M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6"/>
             <path class="film-reduce" d="M20 10h-6V4m0 6 6-6M10 20v-6H4m6 0-6 6"/></svg>
         </button>
       </div>
-      <input type="range" min="0" step="0.1" value="0" aria-label="영상 재생 위치" disabled>
+      <input class="film-seek" type="range" min="0" step="0.1" value="0" aria-label="영상 재생 위치" disabled>
       <p class="film-error" role="alert" hidden>영상을 재생할 수 없어요. <a href="${src}">원본 열기</a></p>
     </dialog>`;
 
@@ -41,9 +83,9 @@ export function createIntroFilm({ src, poster }, title, origin) {
   const video = frame.querySelector("video");
   const start = frame.querySelector(".film-start");
   const play = frame.querySelector(".film-play");
-  const sound = frame.querySelector(".film-sound");
+  const volume = frame.querySelector(".film-volume");
   const expand = frame.querySelector(".film-expand");
-  const seek = frame.querySelector("input");
+  const seek = frame.querySelector(".film-seek");
   const clock = frame.querySelector(".film-time");
   const error = frame.querySelector(".film-error");
 
@@ -95,13 +137,7 @@ export function createIntroFilm({ src, poster }, title, origin) {
     video.currentTime = seek.valueAsNumber;
     updateTime();
   });
-  sound.addEventListener("click", () => { video.muted = !video.muted; });
-  video.addEventListener("volumechange", () => {
-    const label = video.muted ? "소리 켜기" : "음소거";
-    sound.classList.toggle("is-muted", video.muted);
-    sound.setAttribute("aria-label", label);
-    sound.querySelector("span").textContent = label;
-  });
+  if (!origin) setupVolume(volume, video);
 
   let zoom;
   function setExpanded(expanded) {
@@ -160,7 +196,7 @@ export function createIntroFilm({ src, poster }, title, origin) {
   expand.setAttribute("aria-label", "영상 닫기");
   expand.title = "영상 닫기";
   video.muted = true;
-  sound.remove();
+  volume.remove();
   const preview = new Image();
   preview.src = poster;
   const transition = genie(frame, origin);
