@@ -506,12 +506,11 @@
 .rating-star.filled { fill: url("#icon-brass") #f1c679; stroke: #ffde99; stroke-width: .9; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .is-tracing .rating-link circle { animation: rating-pin .13s .11s both; }
-  .is-tracing .rating-link path { animation: rating-trace .33s .16s cubic-bezier(.3,0,.34,1) both; }
-  .is-tracing .rating-position::after { animation: rating-pin .1s .45s both; }
-  .is-tracing .rating-card { animation: rating-reveal .23s .4s cubic-bezier(.2,.72,.24,1) both; }
-  .is-tracing .rating-stars { animation: rating-pin .24s .49s both; }
-  .is-tracing .rating-row + .rating-row .rating-stars { animation-delay: .54s; }
+  .is-tracing .rating-link circle { animation: rating-pin .08s both; }
+  .is-tracing .rating-link path { animation: rating-trace .16s .04s cubic-bezier(.3,0,.34,1) both; }
+  .is-tracing .rating-position::after { animation: rating-pin .07s .16s both; }
+  .is-tracing .rating-card { animation: rating-reveal .15s .12s cubic-bezier(.2,.72,.24,1) both; }
+  .is-tracing .rating-stars { animation: rating-pin .14s .16s both; }
 }
 @keyframes rating-pin { from { opacity: 0; } to { opacity: 1; } }
 @keyframes rating-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
