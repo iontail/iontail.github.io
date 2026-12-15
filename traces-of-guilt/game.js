@@ -2,6 +2,7 @@ import { createIntroFilm } from "./intro-film.js?v=film-volume";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
 import { gyeongseong } from "./gyeongseong/case-data.js?v=gs-intro-web1";
+import { case04 } from "./case-04/case-data.js?v=case04-draft";
 
 const entrance = document.querySelector(".entrance");
 const enterButton = entrance.querySelector(".enter-room");
@@ -20,7 +21,8 @@ const deskVolume = desk.querySelector(".desk-volume");
 const jackets = [
   deskVolume.querySelector(".cover"),
   document.querySelector("#preview-cover").content.firstElementChild,
-  document.querySelector("#gyeongseong-cover").content.firstElementChild
+  document.querySelector("#gyeongseong-cover").content.firstElementChild,
+  document.querySelector("#case04-cover").content.firstElementChild
 ];
 const closeButton = document.querySelector(".close-book");
 const reader = document.querySelector(".reader");
@@ -75,7 +77,7 @@ function investigationFor(file) {
   };
 }
 
-const investigations = [caseFile, alpineLodge, gyeongseong].map(investigationFor);
+const investigations = [caseFile, alpineLodge, gyeongseong, case04].map(investigationFor);
 let investigation = investigations[0];
 const hintsPage = () => investigation.evidencePages + 1;
 const hasHints = () => Boolean(investigation.file.hints?.length);

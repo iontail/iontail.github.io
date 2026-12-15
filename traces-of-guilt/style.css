@@ -493,6 +493,7 @@ main { overflow: clip; }
 }
 .shelf-slot:nth-child(2) { --jacket-angle: .6deg; }
 .shelf-slot:nth-child(3) { --jacket-angle: -1deg; }
+.shelf-slot:nth-child(4) { --jacket-angle: .8deg; }
 .shelf-slot::before {
   position: absolute;
   inset: auto -9% -2.5% 8%;
@@ -721,6 +722,7 @@ main { overflow: clip; }
   --binding-rim: #93635c;
   grid-template-columns: minmax(0, 1fr);
 }
+.cover-case04 { grid-template-columns: minmax(0, 1fr); }
 .cover-planetarium {
   --cloth: #233349;
   --cloth-light: #3b526b;
@@ -1339,6 +1341,8 @@ body:has(.intro-film:modal) { overflow: hidden; }
   .film-time { display: none; }
 }
 
+.case-intro:has(+ .draft-page) { justify-content: center; text-align: center; }
+.case-intro:has(+ .draft-page) .paper-kicker { justify-content: center; }
 .draft-page { display: grid; place-items: center; color: #745441; font-size: .9rem; text-align: center; }
 .case-objective { margin-top: .8rem; color: #3d4a4d; font-weight: 700; font-size: .9rem; line-height: 1.65; word-break: keep-all; }
 .overview-index { margin: .85rem 0; color: #5d452d; }
@@ -2393,6 +2397,7 @@ body:has(.viewer[open], .record-lock[open], .hint-confirm[open], .answer-confirm
 
 @media (max-width: 760px) {
   .desk:not(.is-reading) .scene-map { width: min(100%, 36dvh); }
+  .spread > .spread-layout:has(.draft-page) { grid-template-rows: repeat(2, minmax(9rem, 1fr)); }
   .spread > .location-layout { grid-template-rows: repeat(2, minmax(17rem, 1fr)); }
   .location-layout .art-page { grid-template-rows: auto minmax(0, 1fr); }
   .location-layout .art-window { container-type: size; }
