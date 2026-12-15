@@ -84,7 +84,8 @@ const hasHints = () => Boolean(investigation.file.hints?.length);
 const answerPage = () => hintsPage() + Number(hasHints());
 const lastPage = () => investigation.file.suspects.length ? answerPage() : investigation.evidencePages;
 const overviewPage = -1;
-const lockedRecord = 2;
+const isLockedRecord = index => records[index]?.hasAttribute("data-locked");
+let pendingRecord;
 const recordPin = "0416";
 const recordState = index => index === 0 ? "closed" : "open";
 const viewedHints = new Set();
@@ -95,7 +96,7 @@ const recordFromHash = () => records.findIndex(record => record.hash === locatio
 const initialRecord = recordFromHash();
 let desiredRecord = Math.max(0, initialRecord);
 let deskRecord = 0;
-let bookState = initialRecord === lockedRecord || location.hash === "#investigation" ? "shelf"
+let bookState = isLockedRecord(initialRecord) || location.hash === "#investigation" ? "shelf"
   : initialRecord >= 0 ? "closed" : "entrance";
 let desiredState = bookState;
 let moving = false;
@@ -1203,17 +1204,19 @@ function clearRecordLockError() {
   recordPasscode.removeAttribute("aria-invalid");
 }
 
-function requestLockedRecord() {
-  if (location.hash === records[lockedRecord].hash) {
+function requestLockedRecord(index) {
+  const record = records[index];
+  if (location.hash === record.hash) {
     history.replaceState(null, "", "#investigation");
     goTo("shelf");
   }
-  if (recordLock.open) return;
-  selectRecord(lockedRecord);
-  records[lockedRecord].focus({ preventScroll: true });
+  pendingRecord = index;
+  selectRecord(index);
+  record.focus({ preventScroll: true });
+  recordLock.querySelector("h2").textContent = investigations[index].file.title;
   recordLockForm.reset();
   clearRecordLockError();
-  recordLock.showModal();
+  if (!recordLock.open) recordLock.showModal();
 }
 
 recordLock.querySelector("[data-close-record-lock]").addEventListener("click", () => recordLock.close());
@@ -1227,17 +1230,17 @@ recordLockForm.addEventListener("submit", event => {
     return;
   }
   recordLock.close();
-  desiredRecord = lockedRecord;
-  history.pushState(null, "", records[lockedRecord].hash);
-  goTo(recordState(lockedRecord));
+  desiredRecord = pendingRecord;
+  history.pushState(null, "", records[desiredRecord].hash);
+  goTo(recordState(desiredRecord));
 });
 
 for (const [index, record] of records.entries()) {
   record.addEventListener("click", event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (index === lockedRecord) {
-      requestLockedRecord();
+    if (isLockedRecord(index)) {
+      requestLockedRecord(index);
       return;
     }
     desiredRecord = index;
@@ -1261,8 +1264,8 @@ returnButton.addEventListener("click", () => {
 });
 window.addEventListener("hashchange", () => {
   const index = recordFromHash();
-  if (index === lockedRecord) {
-    requestLockedRecord();
+  if (isLockedRecord(index)) {
+    requestLockedRecord(index);
     return;
   }
   if (recordLock.open) recordLock.close();
@@ -1429,5 +1432,5 @@ viewer.addEventListener("close", () => {
 });
 if (bookState === "closed") setDeskRecord(desiredRecord);
 showStage(bookState);
-if (initialRecord === lockedRecord) requestLockedRecord();
+if (isLockedRecord(initialRecord)) requestLockedRecord(initialRecord);
 else if (initialRecord >= 0 && recordState(initialRecord) === "open") goTo("open");

@@ -9,7 +9,7 @@
   <title>Traces of Guilt</title>
   <link rel="canonical" href="https://iontail.github.io/traces-of-guilt/">
   <link rel="stylesheet" href="style.css?v=case04-draft">
-  <script src="game.js?v=case04-draft" type="module"></script>
+  <script src="game.js?v=case04-lock" type="module"></script>
 </head>
 <body>
   <svg class="icon-definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -114,7 +114,7 @@
           </div>
 
           <div class="shelf-slot">
-            <a class="shelf-book" href="#case-03" data-record="2" aria-label="경성의 밤 열기" aria-haspopup="dialog">
+            <a class="shelf-book" href="#case-03" data-record="2" aria-label="경성의 밤 열기" data-locked aria-haspopup="dialog">
               <span class="shelf-spine spine-gyeongseong">
                 <span class="spine-number" aria-hidden="true">03</span>
                 <span class="spine-title"><span>경성의</span> <span>밤</span></span>
@@ -123,7 +123,7 @@
           </div>
 
           <div class="shelf-slot">
-            <a class="shelf-book" href="#case-04" data-record="3" aria-label="사건 기록 04 미정 열기">
+            <a class="shelf-book" href="#case-04" data-record="3" aria-label="사건 기록 04 미정 열기" data-locked aria-haspopup="dialog">
               <span class="shelf-spine spine-case04">
                 <span class="spine-number" aria-hidden="true">04</span>
                 <span class="spine-title"><span>미정</span></span>
@@ -208,7 +208,7 @@
 
   <dialog class="record-lock" aria-labelledby="record-lock-title">
     <svg class="icon" aria-hidden="true"><use href="#icon-key"/></svg>
-    <h2 id="record-lock-title">경성의 밤</h2>
+    <h2 id="record-lock-title"></h2>
     <form method="dialog">
       <label for="record-passcode">네 자리 비밀번호</label>
       <input id="record-passcode" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4"
