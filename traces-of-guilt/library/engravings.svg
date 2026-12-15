@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="star" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8Z" fill="currentColor" stroke="none"/>
+    <g id="field" stroke-width="1.4">
+      <path d="M15 88a75 75 0 0 1 150 0M26 128a75 75 0 0 0 128 0" opacity=".7"/>
+      <path d="M21 88a69 69 0 0 1 138 0M40 137a69 69 0 0 0 100 0" stroke-dasharray="1 4" opacity=".7"/>
+      <path d="M42 150h96m-77 6h58M7 90h15m136 0h15"/>
+      <use href="#star" x="90" y="13"/>
+      <use href="#star" x="90" y="163"/>
+    </g>
+    <path id="pine" d="M0 0l-6 20 4-2-8 14 6-2-9 16 6-2-9 16 14-3v8h4v-8l14 3-9-16 6 2-9-16 6 2-8-14 4 2Z" fill="currentColor" stroke="none"/>
+    <g id="lattice" stroke-width="1.3">
+      <path d="M0 0h23v22H0ZM4 1v20m5 0V1m5 0v20m5 0V1M1 7h21M1 15h21"/>
+    </g>
+  </defs>
+  <symbol id="observatory" viewBox="0 0 180 180">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#field"/>
+      <use href="#star" x="50" y="56"/>
+      <use href="#star" x="132" y="49"/>
+      <path d="m67 42 16-9 13 8 12-5" stroke-width="1" opacity=".8"/>
+      <path d="M67 42h.1M83 33h.1M96 41h.1M108 36h.1M33 78h.1M145 68h.1M72 29h.1" stroke-width="3.6"/>
+      <path d="M31 105c-39 18-22 32 38 15s108-46 100-55c-4-5-22-1-45 7" stroke-width="1.4"/>
+      <path d="M68 60 48 43l-6 9 22 14m-20-17 8 6m3 2 7 5M48 40l-9 13" stroke-width="2.4"/>
+      <path d="M48 98a42 42 0 0 1 84 0ZM66 98c0-25 9-42 24-42s26 21 26 42M79 98c0-18 3-33 11-42M47 93h86M44 99h92v6H44Z" stroke-width="2.6"/>
+      <path d="M98 58q24 3 30 31h-15q-4-22-15-31Z" fill="currentColor" opacity=".42"/>
+      <path d="M52 106v14m0 7v13h76v-34m-70 1v11m64-11v31M44 144h92m-56-5v-10a10 10 0 0 1 20 0v10m-10-19v19"/>
+      <path d="M61 126h7v9h-7zm49-13h6v13h-6zm-38 10v11M57 111h42M53 86l13-19m-9 21 13-21m-8 21 9-16m46 1 7 14m-11-6 3 6" stroke-width="1.25"/>
+      <path d="M10 140h31m-18-5h18m98 5h30m-30-5h12" stroke-width="1.5"/>
+      <path d="M37 136v-20m0-5v-7h7m92 0h8v27"/>
+      <use href="#star" x="142" y="90"/>
+    </g>
+  </symbol>
+  <symbol id="lodge" viewBox="0 0 180 180">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#field"/>
+      <path d="M12 103 39 67l11 12 34-45 19 28 13-10 10 15 6-3 33 40" stroke-width="3"/>
+      <path d="m84 34-6 26 7-5 4 10 5-3 19 21-8-18-3-3Zm33 20-5 21 9-6 17 12-12-13Zm-78 14 1 15 6-6Z" fill="currentColor" stroke-width="1"/>
+      <path d="m77 46-16 29 13-10-11 21m13-13-4 9m16-8 5 6m11-12 4 8m17 1 16 15m-92-9-11 15m-6-14-12 22" stroke-width="1.35"/>
+      <use href="#star" x="56" y="53"/>
+      <use href="#star" x="142" y="72"/>
+      <use href="#pine" transform="translate(28 88) scale(.79)"/>
+      <use href="#pine" transform="translate(13 107) scale(.48)"/>
+      <use href="#pine" transform="translate(148 79) scale(.95)"/>
+      <use href="#pine" transform="translate(166 105) scale(.54)"/>
+      <path d="M36 115 79 86l12 1V74h10v14l16 1 19 24-19 1-38-23-41 28Z" stroke-width="2.8"/>
+      <path d="m48 115 31-20 29 18v26H48Zm60 1h20v21h-20m-44 2v-18h11v18m9-21h14v11H84Zm7 1v9m-6-4h12m-21-18h7v6h-7Z"/>
+      <path d="m94 92 22 17h11l-13-17Z" fill="currentColor" opacity=".57"/>
+      <path d="M53 116h12m-12 5h6m-6 6h6m-6 5h6m56-11h9m-9 6h9m-9 5h9M13 144c41-10 102 8 152-3m-71-75q-6-8 2-12" stroke-width="1.5"/>
+    </g>
+  </symbol>
+  <symbol id="roof" viewBox="0 0 180 180">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#field"/>
+      <path d="M106 34a16.7 16.7 0 1 0 18 23 19 19 0 0 1-18-23Z" fill="currentColor" stroke-width="1.2"/>
+      <path d="M38 62h23m-13-5h32m44 16h19m-13 5h16M34 80h12" stroke-width="1.3"/>
+      <use href="#star" x="73" y="40"/>
+      <use href="#star" x="136" y="59"/>
+      <path d="M15 88Q35 110 58 77l-2-8q35 11 69 0l-2 8q21 33 42 11-18 32-75 22Q34 120 15 88Z" stroke-width="3"/>
+      <path d="M23 97q20 12 38-19 29 7 58 0 18 30 38 19-15 13-67 6-45 7-67-6Z" fill="currentColor" opacity=".29"/>
+      <path d="M35 102q17-3 26-22m-14 24q11-6 18-23m-6 24q7-8 12-23m-1 21q6-13 7-20m3 19 4-18m6 18V84m10 18-4-18m14 20-7-21m18 22-12-23m24 22q-12-8-18-23m31 20q-17-4-26-22" stroke-width="1.5"/>
+      <path d="M37 109v26h-8v6h122v-6h-8v-26M41 135h98m-95 0v-22m92 22v-22M80 135v-22h20v22m-10-22v22" stroke-width="2.7"/>
+      <use href="#lattice" x="51" y="113"/>
+      <use href="#lattice" x="106" y="113"/>
+      <path d="M63 145h54m-46-4v4m38-4v4m-98-22h19m-7 5h8m118-5h20m-20 5h9" stroke-width="1.35"/>
+    </g>
+  </symbol>
+  <symbol id="key" viewBox="0 0 180 180">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#field"/>
+      <circle cx="90" cy="88" r="53" stroke-width="1.2" stroke-dasharray="22 7" opacity=".6"/>
+      <g transform="rotate(39 90 87)">
+        <path d="M84 81v63h12v-7h22v-8h-7v-6h7v-9H96V81m-6-2v61m6-26v22M80 88h20m-20 5h20m-20 12h20" stroke-width="3"/>
+        <path d="M90 78C70 89 56 69 72 57c-6-27 42-27 36 0 16 12 2 32-18 21Z" stroke-width="3.5"/>
+        <path d="M90 70C77 79 69 64 81 60c-8-21 26-21 18 0 12 4 4 19-9 10Z"/>
+        <path d="m90 54 4 5-4 5-4-5Z" fill="currentColor"/>
+      </g>
+      <path d="M55 57h32M42 80h29m42 33h28m-43 11h31" opacity=".5"/>
+      <use href="#star" x="66" y="65"/>
+      <use href="#star" x="128" y="102"/>
+      <use href="#star" x="104" y="132"/>
+    </g>
+  </symbol>
+</svg>

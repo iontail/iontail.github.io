@@ -1,4 +1,5 @@
-import { createIntroFilm } from "./intro-film.js?v=film-volume";
+import { createIntroFilm } from "./intro-film.js?v=engraved";
+import { createShelfPreview } from "./library/ratings.js";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
 import { gyeongseong } from "./gyeongseong/case-data.js?v=gs-intro-web1";
@@ -281,7 +282,7 @@ function overview(left, right) {
     <h3 tabindex="-1">${title}</h3>
     ${scene.description.map(paragraph => `<p class="paper-description">${paragraph}</p>`).join("")}
     ${scene.objective ? `<p class="case-objective">${scene.objective}</p>` : ""}
-    ${clueLinks.length ? `<details class="overview-index"><summary>단서 목록</summary>
+    ${clueLinks.length ? `<details class="overview-index"><summary>${icon("chevron")}단서 목록</summary>
       <ol class="clue-index">${clueLinks.map(({ sheetIndex, clueNumber, action }) => `<li><button type="button" data-clue="${sheetIndex}">
         <span>${number(clueNumber)}</span><span>${action}</span></button></li>`).join("")}</ol>
     </details>` : ""}</div>`;
@@ -398,7 +399,7 @@ function videoHintAction(index) {
   const preview = new Image();
   preview.src = investigation.file.hints[index].poster;
   return `<button class="hint-watch" type="button" data-hint="${index}" aria-haspopup="dialog">
-    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8Z"/></svg>
+    ${icon("play")}
     <span>${viewedHints.has(index) ? "영상 다시 보기" : "영상 보기"}</span>
   </button>`;
 }
@@ -426,7 +427,7 @@ function hints(left, right) {
     }
     const shown = viewedHints.has(index);
     return `<div class="hint-card">
-      <button class="hint-trigger" type="button" data-hint="${index}" aria-expanded="${shown}" aria-controls="hint-${index}">${icon("seal")} 힌트 ${index + 1}</button>
+      <button class="hint-trigger" type="button" data-hint="${index}" aria-expanded="${shown}" aria-controls="hint-${index}">${icon(shown ? "letter-open" : "letter")} 힌트 ${index + 1}</button>
       <p id="hint-${index}" aria-hidden="${!shown}">${hint.trim() || "준비 중"}</p>
     </div>`;
   });
@@ -627,18 +628,6 @@ function castShadow(leaf, direction, options) {
   ], options);
 }
 
-function swingCover(leaf, duration, reverse) {
-  const options = { duration, fill: "both", direction: reverse ? "reverse" : "normal" };
-  const poses = [[0,0,0], [.19,0,.16], [.36,25,.28], [.64,110,.82], [.9,174,.28], [1,180,0]];
-  const turn = leaf.animate(poses.map(([offset, angle, shade]) => ({
-    offset,
-    transform: `rotateY(${-angle}deg)`,
-    "--leaf-shade": shade,
-    easing: "cubic-bezier(.38,.13,.27,.95)"
-  })), options);
-  return { turn, shadow: castShadow(leaf, -1, options) };
-}
-
 function curlPage(leaf, front, back, direction) {
   const count = 11;
   const width = leaf.offsetWidth;
@@ -824,12 +813,14 @@ function showPage(page, animate = true, clue) {
 }
 
 function showStage(stage) {
+  shelfPreview.hide();
   if (stage !== "closed" && hintConfirm.open) hintConfirm.close("no");
   if (stage === "shelf") {
     viewedHints.clear();
     redLightSheets.clear();
   }
   entrance.hidden = stage !== "entrance";
+  if (stage === "entrance") prepareEntrance();
   library.hidden = stage !== "shelf";
   desk.hidden = stage !== "closed";
   exitButton.hidden = stage !== "shelf";
@@ -840,6 +831,7 @@ function showStage(stage) {
 
 function copyScene(view, className) {
   const echo = view.cloneNode(true);
+  echo.append(exitButton.closest(".masthead").cloneNode(true));
   echo.classList.add(className);
   echo.setAttribute("aria-hidden", "true");
   echo.inert = true;
@@ -847,59 +839,81 @@ function copyScene(view, className) {
   for (const element of echo.querySelectorAll("[id]")) element.removeAttribute("id");
   echo.style.top = `${view.getBoundingClientRect().top}px`;
   document.body.append(echo);
+  if (view === library) {
+    const dust = library.querySelector(".lamp-dust");
+    echo.querySelector(".lamp-dust").getContext("2d")?.drawImage(dust, 0, 0);
+    const lamp = library.querySelector(".reading-lamp").getAnimations()[0];
+    if (lamp) echo.getAnimations({ subtree: true })
+      .filter(animation => animation.animationName === "library-lamp")
+      .forEach(animation => { animation.currentTime = lamp.currentTime; });
+  }
   return echo;
 }
 
+let recorder, preparingEntrance;
+
+function showEntrancePoster() {
+  entrance.classList.remove("is-loading", "is-revealing", "has-recorder");
+  entrance.style.removeProperty("--title-show");
+  const picture = document.createElement("picture");
+  picture.innerHTML = `<source media="(max-aspect-ratio: 1/1)" srcset="entrance/receiver-portrait.webp">
+    <img class="receiver-still" src="entrance/receiver.webp" alt="">`;
+  const image = picture.querySelector("img");
+  image.onload = () => entrance.classList.add("has-poster");
+  image.onerror = () => entrance.classList.remove("has-poster");
+  entrance.querySelector(".wrap > canvas").replaceWith(picture);
+  import("./entrance/cellar.js")
+    .then(({ showPosterRoom }) => showPosterRoom(entrance, motionPreference))
+    .catch(() => {});
+}
+
+// Direct case links never need the renderer.
+function prepareEntrance() {
+  preparingEntrance ??= import("./entrance/entrance.js")
+    .then(({ setUpEntrance }) => setUpEntrance(entrance, motionPreference, showEntrancePoster))
+    .then(controller => { recorder = controller; })
+    .catch(showEntrancePoster);
+}
+
 async function enterArchive() {
-  if (motionPreference.matches) {
+  if (!recorder || motionPreference.matches || !entrance.classList.contains("has-recorder")) {
+    entrance.classList.remove("is-loading", "is-revealing");
     showStage("shelf");
     return;
   }
 
-  const scene = entrance.querySelector(".archive-scene");
-  const { left, top, width, height } = scene.getBoundingClientRect();
-  const frame = scene.querySelector(".archive-shot").getBoundingClientRect();
-  const lightLevel = getComputedStyle(scene.querySelector(".archive-presence")).opacity;
-  const aimX = Math.max(width * .45, Math.min(width * .83, frame.left - left + frame.width * .855));
-  const aimY = frame.top - top + frame.height * .53;
-  const dx = width * .54 - aimX;
-  const dy = height * .49 - aimY;
-  const echo = copyScene(entrance, "entrance-echo");
-  const closeup = echo.querySelector(".archive-scene");
-  Object.assign(closeup.querySelector(".archive-presence").style, { animation: "none", opacity: lightLevel });
-  closeup.style.transformOrigin = `${aimX}px ${aimY}px`;
-  library.inert = true;
+  // Keep the same WebGL canvas alive as the shelf comes into view.
+  const parent = entrance.parentNode;
+  entrance.classList.add("entrance-echo");
+  entrance.inert = library.inert = true;
+  document.body.append(entrance);
   showStage("shelf");
-  const options = { duration: 920, fill: "both", easing: "cubic-bezier(.44,.07,.22,1)" };
-  const camera = closeup.animate([
-    { transform: "translate(0,0) scale(1)", filter: "brightness(1)" },
-    { transform: `translate(${dx * .29}px,${dy * .25}px) scale(1.24)`, filter: "brightness(1)", offset: .34 },
-    { transform: `translate(${dx}px,${dy}px) scale(3.55)`, filter: "brightness(.65) blur(2px)" }
-  ], options);
-  const title = echo.querySelector(".entrance-content").animate([
-    { opacity: 1 }, { opacity: 0, offset: .49 }, { opacity: 0 }
-  ], options);
-  const cut = echo.animate([{ opacity: 1 }, { opacity: 1, offset: .55 }, { opacity: 0 }], options);
-  const arrival = library.querySelector(".library-scene").animate([
-    { transform: "scale(1.1)", filter: "brightness(.64)", offset: .38 },
-    { transform: "scale(1)", filter: "brightness(1)" }
-  ], options);
+  entrance.hidden = false;
   try {
-    await camera.finished;
+    await recorder.enter();
   } finally {
-    for (const animation of [camera, title, cut, arrival]) animation.cancel();
-    echo.remove();
-    library.inert = false;
+    entrance.hidden = true;
+    parent.prepend(entrance);
+    entrance.classList.remove("entrance-echo");
+    entrance.inert = library.inert = false;
+    recorder.reset();
   }
 }
 
 function setDeskRecord(index) {
   deskRecord = index;
   investigation = investigations[index];
+  // Start loading the first page during the trip from the shelf.
+  document.fonts.load('1em "Maru Buri"', "사건").catch(() => {});
+  const { video, image } = investigation.file.scene;
+  const firstImage = video ? video.poster : image;
+  if (firstImage) {
+    const preload = new Image();
+    preload.src = firstImage;
+  }
   deskTitle.textContent = records[index].querySelector(".spine-title").textContent;
   deskVolume.querySelector(".cover").replaceWith(jackets[index].cloneNode(true));
   deskVolume.querySelector(".book-spine").replaceChildren(records[index].querySelector(".shelf-spine").cloneNode(true));
-  deskVolume.classList.toggle("preview-volume", investigation.file === alpineLodge);
   reader.querySelector(".bookmarks").hidden = !investigation.file.suspects.length;
   renderSuspects();
   reader.querySelector('[data-bookmark="intro"]').hidden = !investigation.scenePage;
@@ -913,7 +927,45 @@ function setDeskRecord(index) {
   ).join("");
 }
 
-async function travel(toDesk) {
+// Sample a shared path for the covers, spine and camera to keep their joints aligned.
+function progress(t, start = 0, end = 1) {
+  const u = Math.min(1, Math.max(0, (t - start) / (end - start)));
+  return u * u * (3 - 2 * u);
+}
+
+function motionFrames(frame) {
+  return Array.from({ length: 41 }, (_, i) => frame(i / 40));
+}
+
+function deskGeometry() {
+  const style = getComputedStyle(deskVolume);
+  const { left, top, width } = openButton.getBoundingClientRect();
+  const height = parseFloat(style.height);
+  const depth = height * parseFloat(style.getPropertyValue("--binding-ratio"));
+  const degrees = axis => parseFloat(style.getPropertyValue(`--desk-${axis}`));
+  return {
+    left, top, width, height, depth,
+    perspective: parseFloat(style.getPropertyValue("--cover-perspective")),
+    roll: degrees("roll"), tilt: degrees("tilt"), yaw: degrees("yaw")
+  };
+}
+
+function rotation(roll, tilt, yaw) {
+  return `rotateZ(${roll}deg) rotateX(${tilt}deg) rotateY(${yaw}deg)`;
+}
+
+// Project each face in the same space, even on engines that flatten nested 3D elements.
+function projectBoards(volume, frames, options, folding = false) {
+  for (const board of volume.children) {
+    if (folding && board.matches(".cover, .inside-board")) continue;
+    const mount = getComputedStyle(board).getPropertyValue("--mount") || "translateZ(0)";
+    board.animate(frames.map(({ pose, t }) => ({
+      transform: `${pose} ${mount}`, opacity: folding ? 1 - progress(t, .11, .3) : 1
+    })), options);
+  }
+}
+
+async function travel(toDesk, showLabels) {
   const destination = toDesk ? "closed" : "shelf";
   if (motionPreference.matches) {
     showStage(destination);
@@ -924,25 +976,21 @@ async function travel(toDesk) {
   const readShelf = () => {
     const style = getComputedStyle(spine);
     const matrix = new DOMMatrix(style.transform);
+    const rect = spine.getBoundingClientRect();
     return {
-      rect: spine.getBoundingClientRect(),
-      height: spine.offsetHeight,
-      angle: Math.atan2(matrix.b, matrix.a),
+      x: rect.left + rect.width / 2, y: rect.top + rect.height / 2,
+      width: parseFloat(style.width), height: parseFloat(style.height),
+      scale: Math.hypot(matrix.a, matrix.b), angle: Math.atan2(matrix.b, matrix.a) * 180 / Math.PI,
       filter: style.filter
     };
   };
-  const readDesk = () => {
-    const style = getComputedStyle(deskVolume);
-    const { left, top, width } = openButton.getBoundingClientRect();
-    return { left, top, width, height: parseFloat(style.height), tilt: style.getPropertyValue("--desk-tilt").trim() };
-  };
-  const origin = toDesk ? readShelf() : readDesk();
+  const origin = toDesk ? readShelf() : deskGeometry();
   const echo = copyScene(toDesk ? library : desk, "stage-echo");
-  echo.querySelector(toDesk ? `[data-record="${deskRecord}"]` : ".desk-jacket").style.visibility = "hidden";
+  echo.querySelector(toDesk ? `[data-record="${deskRecord}"]` : ".desk-volume").style.visibility = "hidden";
   desk.classList.add("is-carrying");
   showStage(destination);
-  const { rect, height: spineHeight, angle, filter } = toDesk ? origin : readShelf();
-  const { left, top, width, height, tilt } = toDesk ? readDesk() : origin;
+  const from = toDesk ? origin : readShelf();
+  const { left, top, width, height, depth, perspective, roll, tilt, yaw } = toDesk ? deskGeometry() : origin;
   const arriving = toDesk ? deskVolume : spine;
 
   const carrier = document.createElement("div");
@@ -952,47 +1000,60 @@ async function travel(toDesk) {
     left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`
   });
   const replica = deskVolume.cloneNode(true);
+  arriving.style.visibility = "hidden";
   const spineFace = replica.querySelector(".shelf-spine");
-  spineFace.style.filter = filter;
+  Object.assign(spineFace.style, {
+    width: `${from.width}px`, height: `${from.height}px`,
+    transform: `scale(${depth / from.width},${height / from.height})`
+  });
   carrier.append(replica);
   document.body.append(carrier);
 
-  const zoom = amount => `scale3d(${amount},${amount},${amount})`;
-  const shelfPose = scale => `rotateZ(${angle}rad) rotateX(0deg) rotateY(90deg) ${zoom(scale)}`;
-  // The side facing the camera is half a cover-width in front of the rotation axis.
-  const perspective = parseFloat(getComputedStyle(carrier).perspective);
-  const scale = spineHeight / (height + spineHeight * width / (2 * perspective));
-  replica.style.transform = shelfPose(scale);
-  const projection = spineFace.getBoundingClientRect();
-  const x = rect.left - projection.left + (rect.width - projection.width) / 2;
-  const y = rect.top - projection.top + (rect.height - projection.height) / 2;
-  const lift = Math.min(27, rect.height * .12);
-  arriving.style.visibility = "hidden";
+  const narrow = innerWidth < width * 2;
+  const lift = Math.min(from.height * .115, innerHeight * .065);
+  const path = motionFrames(t => {
+    const turn = progress(t, .09, .97);
+    const reach = progress(t, 0, narrow ? .76 : .96);
+    const rise = 16 * t * t * (1 - t) * (1 - t);
+    const pitch = progress(t, .17);
+    const z = from.angle * (1 - turn) + roll * turn - rise * 3;
+    const y = 90 - (90 - yaw) * turn;
+    const size = 1 + (from.height * from.scale / height - 1) * (1 - reach) + (narrow ? 0 : .065) * rise;
+    const thickness = 1 + (from.width * from.scale / depth - 1) * (1 - reach);
+    const camera = perspective / Math.max(.00025, pitch);
+    const pose = `perspective(${camera}px) ${rotation(z, tilt * pitch, y)} scale3d(${size},${size},${thickness})`;
+    const dx = (from.x - left - width / 2) * (1 - reach);
+    const dy = (from.y - top - height / 2) * (1 - reach);
+    const joint = depth * thickness * (1 - turn) / 2;
+    const x = dx - joint * Math.cos(z * Math.PI / 180);
+    const h = dy - joint * Math.sin(z * Math.PI / 180) - lift * rise;
+    return { pose, x, h, t };
+  });
 
-  const options = { duration: 1050, fill: "both", direction: toDesk ? "normal" : "reverse" };
-  const path = carrier.animate([
-    { transform: `translate(${x}px,${y}px)`, easing: "cubic-bezier(.37,.04,.32,1)" },
-    { transform: `translate(${x * .93 + 5}px,${y * .93 - lift}px)`, offset: .23, easing: "cubic-bezier(.37,.23,.33,1)" },
-    { transform: `translate(${x * .19}px,${y * .2 - lift * .84}px)`, offset: .73, easing: "cubic-bezier(.19,.62,.31,1)" },
-    { transform: "translate(0,0)" }
-  ], options);
-  const turn = replica.animate([
-    { transform: shelfPose(scale), easing: "cubic-bezier(.4,.05,.28,1)" },
-    { transform: `rotateZ(${angle / 2}rad) rotateX(0deg) rotateY(86deg) ${zoom(scale)}`, offset: .23, easing: "cubic-bezier(.43,.1,.31,1)" },
-    { transform: `rotateZ(0rad) rotateX(13deg) rotateY(14deg) ${zoom(scale + (1 - scale) * .84)}`, offset: .73, easing: "cubic-bezier(.2,.7,.32,1)" },
-    { transform: `rotateZ(0rad) rotateX(${tilt}) rotateY(0deg) ${zoom(1)}` }
-  ], options);
-  const bindingLight = spineFace.animate([
-    { filter }, { filter: "brightness(1)", offset: .65 }, { filter: "brightness(1)" }
-  ], options);
-  const background = echo.animate([
-    { opacity: 1 }, { opacity: 1, offset: .21 }, { opacity: 0, offset: .86 }, { opacity: 0 }
-  ], { ...options, direction: "normal", easing: "ease-in-out" });
+  const options = { duration: 960, fill: "both", direction: toDesk ? "normal" : "reverse" };
+  const move = carrier.animate(path.map(({ x, h }) => ({
+    transform: `translate(${x}px,${h}px)`
+  })), options);
+  projectBoards(replica, path, options);
+  spineFace.animate([{ filter: from.filter }, { filter: "brightness(.85)" }, { filter: "brightness(1)" }], options);
 
+  const fade = { ...options, direction: "normal", easing: "ease-in-out" };
+  echo.querySelector(".masthead").animate([
+    { opacity: 1 }, { opacity: 1, offset: .15 }, { opacity: 0, offset: .43 }, { opacity: 0 }
+  ], fade);
+  const header = exitButton.closest(".masthead").animate([
+    { opacity: 0 }, { opacity: 0, offset: .49 }, { opacity: 1, offset: .85 }, { opacity: 1 }
+  ], fade);
+  const labels = toDesk ? desk : echo;
+  const plates = animateDeskLabels(labels, showLabels, options);
+  echo.animate([
+    { opacity: 1 }, { opacity: 1, offset: .28 }, { opacity: 0, offset: .7 }, { opacity: 0 }
+  ], fade);
   try {
-    await path.finished;
+    await move.finished;
   } finally {
-    for (const animation of [path, turn, bindingLight, background]) animation.cancel();
+    header.cancel();
+    for (const animation of plates) animation.cancel();
     echo.remove();
     carrier.remove();
     arriving.style.visibility = "";
@@ -1000,7 +1061,112 @@ async function travel(toDesk) {
   }
 }
 
-async function foldBook(opening) {
+function animateDeskLabels(scene, show, options) {
+  const frames = [{ opacity: 0 }, { opacity: 0, offset: .74 }, { opacity: Number(show) }];
+  return [...scene.querySelectorAll(".desk-heading, .open-label")].map(node => node.animate(frames, options));
+}
+
+// Pivot the actual jacket design at the joint. Its reverse carries the first printed page.
+async function swingCover(opening, showLabels) {
+  const stacked = stackedPages.matches;
+  const { left, top, width, height, depth, perspective, roll, tilt, yaw } = deskGeometry();
+  const page = spread.getBoundingClientRect();
+  const outer = book.getBoundingClientRect();
+  const leafWidth = stacked ? Math.min(page.width, page.height * width / height) : page.width / 2;
+  const leafHeight = stacked ? leafWidth * height / width : page.height;
+  const wide = stacked && leafWidth < page.width;
+  const concealed = wide ? 1 - leafWidth / page.width : 1 - leafHeight / page.height;
+  const cx = wide ? page.left + leafWidth / 2 : page.right - leafWidth / 2;
+  const cy = page.top + leafHeight / 2;
+  const dx = cx - left - width / 2;
+  const dy = cy - top - height / 2;
+
+  const model = document.createElement("div");
+  model.className = "opening-model";
+  model.setAttribute("aria-hidden", "true");
+  Object.assign(model.style, {
+    left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`
+  });
+  const volume = deskVolume.cloneNode(true);
+  const cover = volume.querySelector(".cover");
+  const inside = stacked ? document.createElement("div") : spread.querySelector(".paper-left").cloneNode(true);
+  inside.classList.add("paper", "inside-board");
+  for (const element of inside.querySelectorAll("[id]")) element.removeAttribute("id");
+  Object.assign(inside.style, { width: `${leafWidth}px`, height: `${leafHeight}px` });
+  volume.append(inside);
+  model.append(volume);
+  reader.append(model);
+  reader.inert = true;
+  reader.classList.add("is-folding");
+  reader.classList.toggle("is-wide-leaf", wide);
+  book.style.transformOrigin = `${cx - outer.left}px ${cy - outer.top}px`;
+
+  const frames = motionFrames(t => {
+    const open = progress(t, .055, .97);
+    const flat = progress(t, 0, .68);
+    const slide = progress(t, .09, .89);
+    const turn = open * 180;
+    const shade = Math.sin(open * Math.PI);
+    const x = dx * slide;
+    const y = dy * slide - 8 * shade;
+    const camera = perspective + 1300 * flat;
+    const rx = 1 + (leafWidth / width - 1) * flat;
+    const ry = 1 + (leafHeight / height - 1) * (stacked ? flat : progress(t, .26, .83));
+    const angle = rotation(roll * (1 - flat), tilt * (1 - flat), yaw * (1 - flat));
+    const pose = `perspective(${camera}px) ${angle} translateZ(${-depth * flat}px) scale(${rx},${ry})`;
+    const align = `translate(${x - dx}px,${y - dy}px) ${pose}`;
+    const cut = stacked
+      ? concealed * 100 * (1 - progress(t, .29, .92)) - 15 * progress(t, .79, .99)
+      : 50 * (1 - progress(t, .89, .96));
+    const facing = turn < 90 - Math.atan(width / (2 * camera)) * 180 / Math.PI;
+    return { x, y, turn, shade, pose, align, cut, facing, t };
+  });
+  const options = { duration: 880, fill: "both", direction: opening ? "normal" : "reverse" };
+  const camera = model.animate(frames.map(({ x, y }) => ({
+    transform: `translate(${x}px,${y}px)`
+  })), options);
+  projectBoards(volume, frames, options, true);
+  const joint = `translateZ(${depth}px) translateX(${-width / 2}px)`;
+  const lip = document.createElement("span");
+  lip.className = "board-lip";
+  volume.append(lip);
+  lip.animate(frames.map(({ pose, turn, shade }) => ({
+    transform: `${pose} ${joint} rotateY(${-turn}deg) translateX(100%) rotateY(90deg) translateX(50%)`,
+    opacity: shade
+  })), options);
+  cover.animate(frames.map(({ pose, turn, shade, facing }) => ({
+    transform: `${pose} ${joint} rotateY(${-turn}deg) translateX(50%)`,
+    "--leaf-shade": shade, opacity: Number(facing)
+  })), options);
+  const backScale = `scale(${width / leafWidth},${height / leafHeight})`;
+  inside.animate(frames.map(({ pose, turn, shade, facing, t }) => ({
+    transform: `translateX(${width / 2}px) ${pose} ${joint} rotateY(${180 - turn}deg) ${backScale} translateX(-100%)`,
+    "--leaf-shade": shade, opacity: facing ? 0 : 1 - progress(t, stacked ? .66 : .94, .99)
+  })), options);
+
+  const paperScale = `translateZ(${depth}px) ${backScale}`;
+  const pose = book.animate(frames.map(({ align, cut, shade, t }) => ({
+    transform: `${align} ${paperScale}`, "--binding-cut": `${cut}%`,
+    "--leaf-shade": shade, opacity: progress(t, .08, .2)
+  })), options);
+  const plates = animateDeskLabels(desk, showLabels, {
+    ...options, direction: opening ? "reverse" : "normal"
+  });
+  const tools = [...reader.querySelectorAll(".reader-toolbar, .clue-tabs, .page-nav")].map(bar =>
+    bar.animate([{ opacity: 0 }, { opacity: 0, offset: .73 }, { opacity: 1 }], options));
+  try {
+    await camera.finished;
+  } finally {
+    pose.cancel();
+    for (const animation of [...tools, ...plates]) animation.cancel();
+    model.remove();
+    book.style.transformOrigin = "";
+    reader.classList.remove("is-folding", "is-wide-leaf");
+    reader.inert = false;
+  }
+}
+
+async function foldBook(opening, showLabels) {
   const reduced = motionPreference.matches;
   if (!opening) {
     spread.querySelector("video")?.pause();
@@ -1026,65 +1192,7 @@ async function foldBook(opening) {
     showPage(overviewPage, false);
   }
 
-  const anchor = deskVolume.querySelector(".cover").getBoundingClientRect();
-  const anchorWidth = deskVolume.offsetWidth;
-  const anchorHeight = deskVolume.offsetHeight;
-  if (!reduced) {
-    const stacked = stackedPages.matches;
-    const target = spread.querySelector(stacked ? ".paper-left" : ".paper-right").getBoundingClientRect();
-    const bookRect = book.getBoundingClientRect();
-    const originX = target.left + target.width / 2;
-    const originY = target.top + target.height / 2;
-    const x = anchor.left + anchor.width / 2 - originX;
-    const y = anchor.top + anchor.height / 2 - originY;
-    const cover = deskVolume.querySelector(".cover").cloneNode(true);
-    for (const label of [".cover-index", ".cover-name", ".cover-brand"]) {
-      const size = parseFloat(getComputedStyle(deskVolume.querySelector(label)).fontSize);
-      cover.querySelector(label).style.fontSize = `${size * target.width / anchorWidth}px`;
-    }
-    const inside = spread.querySelector(".paper-left").cloneNode(true);
-    const overlay = document.createElement("div");
-    const leaf = document.createElement("div");
-    overlay.className = "turn-overlay opening-overlay";
-    overlay.setAttribute("aria-hidden", "true");
-    overlay.inert = true;
-    leaf.className = "turn-leaf turn-right";
-    cover.classList.add("turn-front");
-    inside.classList.add("turn-back");
-    for (const element of inside.querySelectorAll("[id]")) element.removeAttribute("id");
-    if (stacked) overlay.style.height = `${target.height}px`;
-    leaf.append(cover, inside);
-    overlay.append(leaf);
-    book.append(overlay);
-    reader.inert = true;
-    reader.classList.add("is-folding");
-    book.style.transformOrigin = `${originX - bookRect.left}px ${originY - bookRect.top}px`;
-    const duration = 790;
-    const clip = stacked ? 100 * (1 - target.height / spread.offsetHeight) : 50;
-    const poseAtRest = getComputedStyle(deskVolume).getPropertyValue("--desk-pose").trim();
-    const rest = "translate(0,0) rotateX(0deg) rotateY(0deg) scale(1,1)";
-    const aligned = `translate(0,0) rotateX(0deg) rotateY(0deg) scale(${anchorWidth / target.width},${anchorHeight / target.height})`;
-    const pose = book.animate([
-      { transform: `translate(${x}px,${y}px) ${poseAtRest} scale(${anchorWidth / target.width},${anchorHeight / target.height})`, "--binding-cut": `${clip}%`, easing: "cubic-bezier(.24,.58,.3,1)" },
-      { transform: aligned, "--binding-cut": `${clip}%`, offset: .28, easing: "cubic-bezier(.37,.12,.19,1)" },
-      { transform: rest, "--binding-cut": stacked ? "0%" : "50%", offset: .69 },
-      { transform: rest, "--binding-cut": stacked ? "0%" : "50%", offset: .9 },
-      { transform: rest, "--binding-cut": "0%", offset: .985 },
-      { transform: rest, "--binding-cut": "0%" }
-    ], { duration, fill: "both", direction: opening ? "normal" : "reverse" });
-    const { turn, shadow } = swingCover(leaf, duration, !opening);
-    try {
-      await turn.finished;
-    } finally {
-      pose.cancel();
-      turn.cancel();
-      shadow.cancel();
-      overlay.remove();
-      book.style.transformOrigin = "";
-      reader.classList.remove("is-folding");
-      reader.inert = false;
-    }
-  }
+  if (!reduced) await swingCover(opening, showLabels);
 
   if (opening) {
     spread.querySelector("h3").focus({ preventScroll: true });
@@ -1100,6 +1208,7 @@ async function foldBook(opening) {
 async function goTo(state) {
   desiredState = state;
   if (moving) return;
+  const fromDesk = bookState === "closed";
   moving = true;
   try {
     while (bookState !== desiredState ||
@@ -1115,19 +1224,19 @@ async function goTo(state) {
       } else if (bookState === "shelf") {
         selectRecord(desiredRecord);
         setDeskRecord(desiredRecord);
-        await travel(true);
+        await travel(true, desiredState === "closed");
         bookState = "closed";
         if (desiredState === "closed" && deskRecord === desiredRecord) {
           openButton.focus({ preventScroll: true });
         }
       } else if (bookState === "open") {
-        await foldBook(false);
+        await foldBook(false, desiredState === "closed");
         bookState = "closed";
       } else if (desiredState === "open" && deskRecord === desiredRecord) {
-        await foldBook(true);
+        await foldBook(true, fromDesk);
         bookState = "open";
       } else {
-        await travel(false);
+        await travel(false, fromDesk);
         bookState = "shelf";
         if (desiredState === "shelf") {
           records[deskRecord].focus({ preventScroll: true });
@@ -1141,20 +1250,68 @@ async function goTo(state) {
 
 const shelfSteps = library.querySelectorAll("[data-shelf-step]");
 const shelfBooks = library.querySelector(".shelf-books");
-let selectedRecord = 0;
+const shelfCaption = library.querySelector(".shelf-caption");
+const shelfPreview = createShelfPreview(shelfBooks, records);
+let selectedRecord;
 let pointerStart;
 let suppressClickUntil = 0;
 
 function selectRecord(index) {
   if (!records[index] || index === selectedRecord) return;
   selectedRecord = index;
+  const current = records[index];
+  const locked = isLockedRecord(index);
+  shelfCaption.querySelector("span").textContent = current.querySelector(".spine-title").textContent;
+  shelfCaption.querySelector("use").setAttribute("href", locked ? "#icon-padlock" : "#icon-book");
+  shelfCaption.setAttribute("aria-label", current.getAttribute("aria-label"));
+  shelfCaption.setAttribute("aria-description", current.getAttribute("aria-description"));
+  if (locked) shelfCaption.setAttribute("aria-haspopup", "dialog");
+  else shelfCaption.removeAttribute("aria-haspopup");
   for (const [i, record] of records.entries()) {
+    if (i === index) record.setAttribute("aria-current", "true");
+    else record.removeAttribute("aria-current");
     record.closest(".shelf-slot").classList.toggle("is-active", i === index);
   }
   shelfSteps[0].disabled = index === 0;
   shelfSteps[1].disabled = index === records.length - 1;
 }
 
+function previewRecord(index) {
+  if (moving || !records[index]) return;
+  selectRecord(index);
+  shelfPreview.show(records[index]);
+}
+
+for (const [index, record] of records.entries()) {
+  if (isLockedRecord(index)) {
+    record.querySelector(".shelf-spine").insertAdjacentHTML("beforeend", icon("padlock"));
+  }
+  record.addEventListener("focus", () => {
+    selectRecord(index);
+    if (record.matches(":focus-visible")) previewRecord(index);
+  });
+  record.addEventListener("pointerenter", event => {
+    if (event.pointerType !== "touch" && !event.buttons) previewRecord(index);
+  });
+  record.addEventListener("pointermove", event => {
+    if (index !== selectedRecord && event.pointerType !== "touch" && !event.buttons) previewRecord(index);
+  });
+}
+selectRecord(desiredRecord);
+shelfCaption.addEventListener("click", () => records[selectedRecord].click());
+
+for (const area of [shelfBooks, shelfCaption.parentElement]) {
+  area.addEventListener("pointerleave", event => {
+    if (event.pointerType !== "touch") shelfPreview.hide();
+  });
+}
+library.addEventListener("focusout", event => {
+  // A mouse press in WebKit can blur the previous link before the click lands.
+  if (!pointerStart && !event.target.disabled && !library.contains(event.relatedTarget)) shelfPreview.hide();
+});
+library.addEventListener("pointerdown", event => {
+  if (!event.target.closest(".shelf-books, .shelf-controls")) shelfPreview.hide();
+});
 shelfBooks.addEventListener("pointerdown", event => {
   pointerStart = event.isPrimary ? [event.clientX, event.clientY] : undefined;
 });
@@ -1166,7 +1323,7 @@ shelfBooks.addEventListener("pointerup", event => {
   pointerStart = undefined;
   if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.35) {
     suppressClickUntil = performance.now() + 170;
-    selectRecord(selectedRecord - Math.sign(dx));
+    previewRecord(selectedRecord - Math.sign(dx));
   }
 });
 shelfBooks.addEventListener("click", event => {
@@ -1177,10 +1334,11 @@ shelfBooks.addEventListener("click", event => {
 }, true);
 
 for (const step of shelfSteps) {
-  step.addEventListener("click", () => selectRecord(selectedRecord + Number(step.dataset.shelfStep)));
+  step.addEventListener("click", () => previewRecord(selectedRecord + Number(step.dataset.shelfStep)));
 }
 document.addEventListener("keydown", event => {
   const { key, target } = event;
+  if (key === "Escape" && bookState === "shelf") shelfPreview.hide();
   const space = key === " ";
   if (!space && key !== "ArrowLeft" && key !== "ArrowRight") return;
   if (moving || event.defaultPrevented || event.isComposing || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -1189,7 +1347,8 @@ document.addEventListener("keydown", event => {
   const step = key === "ArrowLeft" ? -1 : 1;
   if (bookState === "shelf" && !space) {
     event.preventDefault();
-    selectRecord(selectedRecord + step);
+    previewRecord(selectedRecord + step);
+    records[selectedRecord].focus({ preventScroll: true });
   } else if (bookState === "open") {
     if (target.isContentEditable || target.closest("input, select, textarea, video, .intro-film")) return;
     if (space && target.closest(".answer-page")) return;
@@ -1310,6 +1469,7 @@ reader.addEventListener("click", event => {
           return;
         }
         button.setAttribute("aria-expanded", "true");
+        button.querySelector("use").setAttribute("href", "#icon-letter-open");
         button.nextElementSibling.setAttribute("aria-hidden", "false");
         const key = spread.querySelector("[data-video-index]");
         if (key) key.innerHTML = videoHintAction(Number(key.dataset.videoIndex));
@@ -1345,6 +1505,7 @@ function showArt(art, filename = "", href = art.src) {
 function setViewerScale(original) {
   viewerArt.classList.toggle("is-native-size", original);
   viewerScale.setAttribute("aria-pressed", String(original));
+  viewerScale.querySelector("use").setAttribute("href", original ? "#icon-fit" : "#icon-zoom");
   viewerScale.querySelector("span").textContent = original ? "화면에 맞춤" : "원본 크기";
   viewerArt.scrollTo(0, 0);
 }

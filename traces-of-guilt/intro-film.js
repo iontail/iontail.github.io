@@ -50,29 +50,30 @@ export function createIntroFilm({ src, poster }, title, origin) {
     <dialog ${origin ? "" : "open"} class="intro-film" aria-label="${label}">
       <video playsinline preload="metadata" poster="${poster}" aria-label="${label}"></video>
       <button type="button" class="film-start" aria-label="${label} 재생">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4v16l14-8Z"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>
       </button>
       <div class="film-bar">
         <button type="button" class="film-play" aria-label="재생">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path class="film-triangle" fill="currentColor" d="M6 4v16l14-8Z"/>
-            <path class="film-pause" stroke-width="4" d="M8 5v14M16 5v14"/>
+          <svg class="icon" aria-hidden="true">
+            <use class="film-triangle" href="#icon-play"/>
+            <use class="film-pause" href="#icon-pause"/>
           </svg>
         </button>
         <span class="film-time"></span>
         <div class="film-volume">
           <button type="button" class="film-sound" aria-label="영상 음소거">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 9h4l5-4v14l-5-4H3Z"/>
-              <path class="film-waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
-              <path class="film-cross" d="m16 9 6 6m0-6-6 6"/>
+            <svg class="icon" aria-hidden="true">
+              <use class="film-waves" href="#icon-volume"/>
+              <use class="film-cross" href="#icon-muted"/>
             </svg>
           </button>
           <input type="range" min="0" max="100" value="100" aria-label="영상 음량">
         </div>
         <button type="button" class="film-expand" aria-label="영상 확대" aria-expanded="false">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="film-enlarge" d="M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6"/>
-            <path class="film-reduce" d="M20 10h-6V4m0 6 6-6M10 20v-6H4m6 0-6 6"/></svg>
+          <svg class="icon" aria-hidden="true">
+            <use class="film-enlarge" href="#icon-expand"/>
+            <use class="film-reduce" href="#icon-${origin ? "close" : "fit"}"/>
+          </svg>
         </button>
       </div>
       <input class="film-seek" type="range" min="0" step="0.1" value="0" aria-label="영상 재생 위치" disabled>
@@ -194,6 +195,7 @@ export function createIntroFilm({ src, poster }, title, origin) {
 
   frame.classList.add("hint-film", "is-genie");
   expand.setAttribute("aria-label", "영상 닫기");
+  expand.removeAttribute("aria-expanded");
   expand.title = "영상 닫기";
   video.muted = true;
   volume.remove();

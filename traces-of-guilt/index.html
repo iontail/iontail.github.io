@@ -7,88 +7,168 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="gaming">
   <title>Traces of Guilt</title>
+  <link rel="icon" type="image/svg+xml" href="library/record.svg">
   <link rel="canonical" href="https://iontail.github.io/traces-of-guilt/">
-  <link rel="stylesheet" href="style.css?v=case04-draft">
-  <script src="game.js?v=case04-lock" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=engraved">
+  <link rel="stylesheet" href="entrance/entrance.css?v=engraved">
+  <link rel="stylesheet" href="library/library.css?v=ratings">
+  <script src="game.js?v=ratings" type="module"></script>
+  <script src="library/lamplight.js?v=wood" type="module"></script>
 </head>
 <body>
   <svg class="icon-definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="icon-brass" x1=".32" y1="0" x2=".59" y2="1">
+        <stop stop-color="#f9d9a0"/>
+        <stop offset=".27" stop-color="#ffe5ad"/>
+        <stop offset=".56" stop-color="#dca965"/>
+        <stop offset=".82" stop-color="#efc88b"/>
+        <stop offset="1" stop-color="#c69456"/>
+      </linearGradient>
+      <path id="page-arrow" d="M1 12 10 4.9 7.6 10.8H18L21 8.9 23.3 12 21 15.1 18 13.2H7.6L10 19.1Z"/>
+      <path id="film-horn" d="M1 8.2h4.5v7.6H1Zm5.8-.1L13.5 3v18l-6.7-5.1Z"/>
+      <path id="rating-star" d="M12 1.5 15.1 8.2 22.4 9.1 17 14.1 18.5 21.4 12 17.7 5.5 21.4 7 14.1 1.6 9.1 8.9 8.2Z"/>
+    </defs>
     <symbol id="icon-back" viewBox="0 0 24 24">
-      <path d="M18 12H6m5-5-5 5 5 5"/>
+      <use href="#page-arrow"/>
     </symbol>
     <symbol id="icon-next" viewBox="0 0 24 24">
-      <path d="M6 12h12m-5-5 5 5-5 5"/>
+      <use href="#page-arrow" transform="rotate(180 12 12)"/>
     </symbol>
     <symbol id="icon-chevron" viewBox="0 0 24 24">
-      <path d="m7 10 5 5 5-5"/>
+      <path d="M2.3 7 12 12.8 21.7 7 12 17.3Z"/>
     </symbol>
-    <symbol id="icon-book" viewBox="0 0 24 24">
-      <path d="M12 6.4C9.1 4.3 6.1 4.1 3 5.4v12.1c3.3-1.3 6.3-1 9 .9 2.7-1.9 5.7-2.2 9-.9V5.4c-3.1-1.3-6.1-1.1-9 1Zm0 0v12M6 8.5c1-.2 1.9 0 2.8.4m6.4 0c.9-.4 1.8-.6 2.8-.4"/>
+    <symbol id="icon-exit" viewBox="0 0 24 24">
+      <path d="M7 6.5V2h14v20H7v-4.5h2V20h10V4H9v2.5Z" fill-rule="evenodd"/>
+      <path fill-rule="evenodd" d="m12.5 5.7 7-2.2v17l-7-2.2Zm2.7 5.4a1 1 0 1 0 .01 2 1 1 0 0 0-.01-2Z"/>
+      <path d="m.6 12 6.6-5.8-.8 4.5h5.2v2.6H6.4l.8 4.5Z"/>
     </symbol>
-    <symbol id="icon-close-book" viewBox="0 0 24 24">
-      <path d="M6 4h12v14H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 14a1 1 0 0 0 0 2h12M7 4v14m4-8h4m-2-2v4"/>
-    </symbol>
-    <symbol id="icon-lamp" viewBox="0 0 24 24">
-      <path d="M9 16c0-3-3.5-3.5-3.5-8a6.5 6.5 0 0 1 13 0C18.5 12.5 15 13 15 16ZM9 19h6m-5 3h4M12 16v-5l-2-2m2 2 2-2"/>
-    </symbol>
-    <symbol id="icon-zoom" viewBox="0 0 24 24">
-      <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M12 8.5 15.5 12 12 15.5 8.5 12 12 8.5Z"/>
-    </symbol>
-    <symbol id="icon-download" viewBox="0 0 24 24">
-      <path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/>
-    </symbol>
-    <symbol id="icon-key" viewBox="0 0 24 24">
-      <path d="M14.8 13.4a4.2 4.2 0 1 0-4.3-6.9 4.2 4.2 0 0 0 0 5.7L4 18.7V21h2.3l1.6-1.6V17h2.4l2.6-2.6m1-5.6h.1"/>
-    </symbol>
-    <symbol id="icon-seal" viewBox="0 0 24 24">
-      <path d="M12 3.2 15 4l3.1 1.6 1 3.3 1.6 3.1-1.6 3.1-1 3.3L15 20l-3 .8-3-.8-3.1-1.6-1-3.3L3.3 12l1.6-3.1 1-3.3L9 4l3-.8Zm0 4.3L16.5 12 12 16.5 7.5 12 12 7.5Z"/>
-    </symbol>
-    <symbol id="icon-check" viewBox="0 0 24 24">
-      <path d="m5 12 4.3 4.3L19 6.6"/>
-    </symbol>
-    <symbol id="icon-clock" viewBox="0 0 24 24">
-      <path d="M10 3h4m-2 0v3m5.7 2.3 1.5-1.5M12 10v4l2 1"/>
-      <circle cx="12" cy="14" r="8"/>
-    </symbol>
-    <symbol id="icon-close" viewBox="0 0 24 24">
-      <path d="m7 7 10 10m0-10L7 17M4 4h3M4 4v3m16-3h-3m3 0v3M4 20h3m-3 0v-3m16 3h-3m3 0v-3"/>
+    <symbol id="icon-archive" viewBox="0 0 24 24">
+      <path fill-rule="evenodd" d="M2 3h5v15H2Zm1 3v1.5h3V6Zm0 8v1.5h3V14ZM8.5 1.8H13V18H8.5Zm.9 3v1.4h2.7V4.8Zm0 2.7v1.4h2.7V7.5Z"/>
+      <path fill-rule="evenodd" transform="rotate(-16 19 18)" d="M17 3h4.6v15H17Zm.8 10v1.6h3V13Z"/>
+      <path d="M.8 19.4h22.4v1.5l-1.5 1.3H2.3L.8 20.9Z"/>
     </symbol>
     <symbol id="icon-options" viewBox="0 0 24 24">
-      <path d="M4 6h5m4 0h7M4 12h9m4 0h3M4 18h2m4 0h10"/>
-      <path d="m9 6 2-2 2 2-2 2-2-2Zm4 6 2-2 2 2-2 2-2-2Zm-7 6 2-2 2 2-2 2-2-2Z"/>
+      <path fill-rule="evenodd" d="M10.2 1h3.6l.7 2.9q1 .3 1.8.8l2.6-1.6 2.5 2.6-1.6 2.5q.4.7.7 1.6l2.5.6v3.3l-2.7.7-.7 1.7 1.5 2.6-2.5 2.4-2.6-1.5-1.7.7-.6 2.7h-3.5l-.7-2.7-1.6-.7-2.6 1.5-2.5-2.5L4.4 16l-.7-1.7-2.7-.6v-3.5l2.7-.6.7-1.8-1.5-2.6 2.5-2.4L8 4.4l1.6-.6ZM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 1 0 0-9Z"/>
+      <circle cx="12" cy="12" r="5.9" fill="none" stroke="#572f13" stroke-opacity=".6" stroke-width=".9"/>
+      <circle cx="12" cy="12" r="2.4"/>
+      <path d="m10.5 13.2 3-2.4" stroke="#4f2e15" stroke-width="1.1"/>
+    </symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24">
+      <path fill-rule="evenodd" d="M2.8 3.7Q7.4 2.6 11.2 5v12.6Q7.8 15.5 2.8 16ZM4.5 6.5v1.3q2.9-.1 5 1V7.4q-2.1-1.1-5-.9Zm0 3v1.3q2.9-.2 5 1v-1.4q-2-1.2-5-.9ZM12.8 5q3.7-2.4 8.4-1.3V16q-5-.6-8.4 1.6Zm2.1-.2v7.4l1.6-1.9 1.6 1.2V4Z"/>
+      <path d="M.5 5.8h1.2v11.6q6.2-.7 10.3 2 4-2.7 10.3-2V5.8h1.2v13.7q-7-.9-10.4 1.6h-2.2Q7.4 18.6.5 19.5Z"/>
+    </symbol>
+    <symbol id="icon-close-book" viewBox="0 0 24 24">
+      <path fill-rule="evenodd" d="M6.3 1.5H20V17H6.3c-2.2 0-2.2 3 0 3H20v2H6.3A3.5 3.5 0 0 1 3 18.6V5a3.5 3.5 0 0 1 3.3-3.5Zm.1 1.7v12.3h1.4V3.2Zm7.3 1.5c-.4 3-1 3.7-3.5 4.5 2.5.6 3.1 1.4 3.5 4.4.5-3 1.1-3.8 3.7-4.4-2.6-.8-3.2-1.5-3.7-4.5Z"/>
+      <path d="M12 18.2h4v5L14 22l-2 1.2Z"/>
+    </symbol>
+    <symbol id="icon-padlock" viewBox="0 0 24 24">
+      <path d="M5.5 10V7.8a6.5 6.5 0 1 1 13 0V10h-2.9V7.8a3.6 3.6 0 1 0-7.2 0V10Z"/>
+      <path fill-rule="evenodd" d="M3 10.8 5.2 9h13.6l2.2 1.8v9.4l-2.2 1.9H5.2L3 20.2Zm9 1.4a2.4 2.4 0 0 0-1.2 4.5L10 19.5h4l-.8-2.8A2.4 2.4 0 0 0 12 12.2Z"/>
+      <path d="M4.6 11h14.8M5.4 20.5h13.2" fill="none" stroke="#522b10" stroke-width=".85" stroke-opacity=".55"/>
+      <path d="M7.5 15.5 6 14l-1.4 1.5L6 17Zm12 0L18 14l-1.4 1.5L18 17Z" fill="#4d2c15" opacity=".8"/>
+    </symbol>
+    <symbol id="icon-scene" viewBox="0 0 24 24">
+      <path fill-rule="evenodd" d="M9.6 1.3a8.3 8.3 0 1 0 0 16.6 8.3 8.3 0 1 0 0-16.6Zm0 2.4a5.9 5.9 0 1 0 0 11.8 5.9 5.9 0 1 0 0-11.8Z"/>
+      <path d="M5.2 10A4.7 4.7 0 0 1 10 5.1 8 8 0 0 0 5.2 10Zm8.5 5.8 2.1-2.1 2.1 2.1-2.1 2.1Zm2.3 3.3 3.1-3.1 3.8 4a2.1 2.1 0 0 1-2.9 2.9Z"/>
+    </symbol>
+    <symbol id="icon-lamp" viewBox="0 0 24 24">
+      <path d="M11 .8h2V4h-2Zm-2.6 4h7.2v2.1c3.1 1.3 4 4.6 6.4 5v1.8H2V12c2.6-.6 3.3-4 6.4-5.1ZM9.1 15a2.9 2.9 0 0 0 5.8 0Z"/>
+      <path d="M12 19.8v2.6m-6-5L4.2 20m13.8-2.6 1.8 2.6" stroke="currentColor" stroke-width="1.9"/>
+    </symbol>
+    <symbol id="icon-zoom" viewBox="0 0 24 24">
+      <path d="M1.8 1.8h7.3v2.4H4.2v4.9H1.8Zm20.4 0v7.3h-2.4V4.2h-4.9V1.8Zm0 20.4h-7.3v-2.4h4.9v-4.9h2.4Zm-20.4 0v-7.3h2.4v4.9h4.9v2.4Z"/>
+      <path d="M10.8 6.7h2.4v4.1h4.1v2.4h-4.1v4.1h-2.4v-4.1H6.7v-2.4h4.1Z"/>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M10.6 1.6h2.8v9.1l4.5-1.5-5.9 6.6-5.9-6.6 4.5 1.5Z"/>
+      <path fill-rule="evenodd" d="M1.6 16.7 4 12.5h2.3l-2.2 4.2h15.8l-2.2-4.2H20l2.4 4.2v5H1.6Zm6.9 1.6v1.6h7v-1.6Z"/>
+    </symbol>
+    <symbol id="icon-key" viewBox="0 0 24 24">
+      <g transform="rotate(-45 12 12)">
+        <path d="M-1 10.7h16v2.6H6.8v2H4.6v-2H2v3.6H-1Zm12-1.3h1.8v5.2H11Z"/>
+        <path fill-rule="evenodd" d="M13.4 12C11 6.4 18.8 2.7 20.6 8.4c5.6-.5 5.6 7.7 0 7.2-1.8 5.7-9.6 2-7.2-3.6Zm3.8-4.5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 1 0 0-2.8Zm0 6.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 1 0 0-2.8Zm4.8-3a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 1 0 0-2.6Z"/>
+      </g>
+    </symbol>
+    <symbol id="icon-seal" viewBox="0 0 24 24">
+      <path fill-rule="evenodd" d="m12 1 2.7 1.1 3 .6 1.4 2.8 1.9 2.2-.4 2.9.1 2.9-2.4 1.9-1.8 2.4-3 .2-2.8.6-2.5-1.5-2.8-1L4.5 13 3 10.6l.9-2.8.5-2.9 2.8-1.5L9.4 1.5Zm0 3.1a5.8 5.8 0 1 0 0 11.6 5.8 5.8 0 1 0 0-11.6Z"/>
+      <path d="M12 4.9c.7 3.5 1.3 4.1 4.8 5-3.5.8-4.1 1.4-4.8 4.9-.7-3.5-1.3-4.1-4.8-4.9C10.7 9 11.3 8.4 12 4.9ZM5.1 17.5 3 23l3.8-1.3 1.9 2 1.4-3.9ZM18.6 17l2.5 6-3.9-1.4-2 2-1.4-4.2 3.3-.5Z"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <path fill-rule="evenodd" d="M9 .5h6l.7 2H13v1.9h-2V2.5H8.3ZM12 4a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19Zm0 2a7.5 7.5 0 1 0 0 15 7.5 7.5 0 1 0 0-15Z"/>
+      <path d="M11.2 8h1.6l.4 5.9-4.4 3-1-1.4 3.1-2.7ZM4 6l1.7-1.6 1.6 1.8-1.7 1.5zm16 0-1.7-1.6-1.6 1.8 1.7 1.5Z"/>
+      <circle cx="12" cy="13.5" r="1.5"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="M1.5 12.2 4.4 10l5 4.1C13.7 8.8 17 5.5 23 3.6 17 8.7 13 14 9.9 20.8Z"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="m3 5.5 2.5-2.6 6.5 7.4 6.5-7.4L21 5.5 13.8 12l7.2 6.5-2.5 2.6-6.5-7.4-6.5 7.4L3 18.5l7.2-6.5Z"/>
+    </symbol>
+    <symbol id="icon-letter" viewBox="0 0 24 24">
+      <path d="M1.2 4h21.6l-8.4 6.7a3.2 3.2 0 0 0-4.8 0ZM1 6.2l7.3 5.9L1 18ZM23 6.2V18l-7.3-5.9ZM1.5 20l7.4-6a3.3 3.3 0 0 0 6.2 0l7.4 6Z"/>
+      <circle cx="12" cy="12.7" r="2.1" fill="#933d29"/>
+    </symbol>
+    <symbol id="icon-letter-open" viewBox="0 0 24 24">
+      <path d="M1 9.2 12 16l11-6.8v12.4H1Zm1.9.1V1.5h18.2v7.8l-1.9 1.1V3.5H4.8v6.9Z"/>
+      <path d="m7.3 8.4 3.3 3.9 6.6-6.1-1.1-1.3-5.2 4.3-2.2-2.1Z"/>
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24">
+      <path d="M5 3.5Q5 2 6.5 2.8L21 11q1.7 1 0 2L6.5 21.2Q5 22 5 20.5Z"/>
+    </symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24">
+      <path d="M4.5 3h5.3v18H4.5Zm9.7 0h5.3v18h-5.3Z"/>
+    </symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24">
+      <use href="#film-horn"/>
+      <path d="M16.5 8.5a5 5 0 0 1 0 7m3-10a9.2 9.2 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.3"/>
+    </symbol>
+    <symbol id="icon-muted" viewBox="0 0 24 24">
+      <use href="#film-horn"/>
+      <path d="m16.5 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2.4"/>
+    </symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24">
+      <path d="M22 2v9.6l-3.3-4.3-4.1 4.1-2-2 4.1-4.1L12.4 2ZM2 22v-9.6l3.3 4.3 4.1-4.1 2 2-4.1 4.1 4.3 3.3Z"/>
+    </symbol>
+    <symbol id="icon-fit" viewBox="0 0 24 24">
+      <path d="M13 11V1.4l3.3 4.3 4.1-4.1 2 2-4.1 4.1 4.3 3.3ZM11 13v9.6l-3.3-4.3-4.1 4.1-2-2 4.1-4.1L1.4 13Z"/>
     </symbol>
   </svg>
   <header class="masthead">
-    <span class="masthead-wordmark" lang="en">Traces of Guilt</span>
+    <span class="masthead-wordmark" lang="en">Traces <span>of</span> Guilt</span>
     <div class="case-clock" role="timer" aria-label="조사 시간" hidden><svg class="icon" aria-hidden="true"><use href="#icon-clock"/></svg><span>00:00:00</span></div>
-    <button class="exit-room plate" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg> 입구로</button>
-    <button class="return plate" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg> 기록실로</button>
+    <button class="exit-room plate" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-exit"/></svg> 입구로</button>
+    <button class="return plate" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#icon-archive"/></svg> 기록실로</button>
     <button class="settings-button" type="button" data-options aria-label="설정" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#icon-options"/></svg></button>
   </header>
 
   <main>
     <section class="entrance" aria-labelledby="entrance-title">
-      <div class="archive-scene" aria-hidden="true">
-        <div class="archive-shot">
-          <img class="archive-room" src="archive-room.jpg" fetchpriority="high" width="1672" height="941" alt="">
-          <img class="archive-presence" src="archive-room-lit.jpg" decoding="async" width="1672" height="941" alt="">
+      <script>
+        if (location.hash) document.currentScript.parentElement.hidden = true;
+        else if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+          document.currentScript.parentElement.classList.add("is-loading");
+      </script>
+      <div class="wrap">
+        <div class="entrance-content">
+          <h1 id="entrance-title" lang="en"><span>Traces</span> <span><em>of</em> Guilt</span></h1>
         </div>
-      </div>
-
-      <div class="entrance-content">
-        <h1 id="entrance-title" lang="en"><span>Traces</span> <span><em>of</em> Guilt</span></h1>
-        <div class="entrance-actions">
-          <a class="enter-room plate plate-primary" href="#investigation">사건조사실로 가기 <span aria-hidden="true"><svg class="icon"><use href="#icon-next"/></svg></span></a>
-          <button class="settings-button" type="button" data-options aria-label="설정" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#icon-options"/></svg></button>
-        </div>
+        <canvas aria-hidden="true"></canvas>
+        <a class="enter-room" href="#investigation" tabindex="0"><span class="play-label">사건조사실로 가기</span></a>
+        <button class="settings-button" type="button" tabindex="0" data-options aria-label="설정" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#icon-options"/></svg></button>
       </div>
     </section>
 
     <section class="library" id="investigation" aria-labelledby="library-title" hidden>
-      <picture class="library-scene" aria-hidden="true">
-        <source media="(max-width: 720px) and (orientation: portrait)" srcset="archive-cabinet-portrait.jpg">
-        <img src="archive-cabinet.jpg" width="1672" height="941" alt="" decoding="async" fetchpriority="low">
-      </picture>
+      <div class="library-scene" aria-hidden="true">
+        <picture>
+          <source media="(max-aspect-ratio: 9/10)" srcset="library/cabinet-tall.webp">
+          <img src="library/cabinet.webp" width="1672" height="941" alt="" decoding="async" fetchpriority="low">
+        </picture>
+        <div class="mantel-clock"><i></i><i></i><i></i></div>
+      </div>
+      <div class="reading-lamp" aria-hidden="true"><img src="entrance/pendant.webp" alt="" width="585" height="585"></div>
+      <canvas class="lamp-dust" aria-hidden="true"></canvas>
       <div class="library-heading">
         <h2 id="library-title" tabindex="-1">사건 기록</h2>
       </div>
@@ -96,8 +176,11 @@
       <div class="shelf" aria-labelledby="library-title">
         <div class="shelf-books">
           <div class="shelf-slot is-active">
-            <a class="shelf-book" href="#case-01" data-record="0" aria-label="천문관의 마지막 리허설 꺼내기">
+            <a class="shelf-book" href="#case-01" data-record="0" data-completion="3" data-difficulty="4" aria-current="true" aria-label="천문관의 마지막 리허설 꺼내기">
               <span class="shelf-spine spine-planetarium">
+                <span class="binding-art" aria-hidden="true"></span>
+                <span class="raised-bands" aria-hidden="true"></span>
+                <svg class="case-stamp" viewBox="0 0 180 180" aria-hidden="true"><use href="library/engravings.svg#observatory"/></svg>
                 <span class="spine-number" aria-hidden="true">01</span>
                 <span class="spine-title"><span>천문관의</span> <span>마지막</span> <span>리허설</span></span>
               </span>
@@ -105,8 +188,11 @@
           </div>
 
           <div class="shelf-slot">
-            <a class="shelf-book" href="#case-02" data-record="1" aria-label="알프스 산장의 비밀 열기">
+            <a class="shelf-book" href="#case-02" data-record="1" data-completion="4" data-difficulty="4" aria-label="알프스 산장의 비밀 열기">
               <span class="shelf-spine spine-alpine">
+                <span class="binding-art" aria-hidden="true"></span>
+                <span class="raised-bands" aria-hidden="true"></span>
+                <svg class="case-stamp" viewBox="0 0 180 180" aria-hidden="true"><use href="library/engravings.svg#lodge"/></svg>
                 <span class="spine-number" aria-hidden="true">02</span>
                 <span class="spine-title"><span>알프스</span> <span>산장의</span> <span>비밀</span></span>
               </span>
@@ -114,8 +200,11 @@
           </div>
 
           <div class="shelf-slot">
-            <a class="shelf-book" href="#case-03" data-record="2" aria-label="경성의 밤 열기" data-locked aria-haspopup="dialog">
+            <a class="shelf-book" href="#case-03" data-record="2" data-completion="4" data-difficulty="5" aria-label="경성의 밤 열기, 잠김" data-locked aria-haspopup="dialog">
               <span class="shelf-spine spine-gyeongseong">
+                <span class="binding-art" aria-hidden="true"></span>
+                <span class="raised-bands" aria-hidden="true"></span>
+                <svg class="case-stamp" viewBox="0 0 180 180" aria-hidden="true"><use href="library/engravings.svg#roof"/></svg>
                 <span class="spine-number" aria-hidden="true">03</span>
                 <span class="spine-title"><span>경성의</span> <span>밤</span></span>
               </span>
@@ -123,17 +212,31 @@
           </div>
 
           <div class="shelf-slot">
-            <a class="shelf-book" href="#case-04" data-record="3" aria-label="사건 기록 04 미정 열기" data-locked aria-haspopup="dialog">
+            <a class="shelf-book" href="#case-04" data-record="3" aria-label="사건 기록 04 미정 열기, 잠김" data-locked aria-haspopup="dialog">
               <span class="shelf-spine spine-case04">
+                <span class="binding-art" aria-hidden="true"></span>
+                <span class="raised-bands" aria-hidden="true"></span>
+                <svg class="case-stamp" viewBox="0 0 180 180" aria-hidden="true"><use href="library/engravings.svg#key"/></svg>
                 <span class="spine-number" aria-hidden="true">04</span>
                 <span class="spine-title"><span>미정</span></span>
               </span>
             </a>
           </div>
+          <div class="shelf-preview" aria-hidden="true">
+            <svg class="rating-link">
+              <path pathLength="1"/>
+              <circle r=".27em"/>
+              <circle r=".105em"/>
+            </svg>
+            <div class="rating-position"><div class="rating-card"></div></div>
+          </div>
         </div>
         <div class="shelf-controls">
           <button class="plate" type="button" data-shelf-step="-1" aria-label="이전 기록" disabled><svg class="icon" aria-hidden="true"><use href="#icon-back"/></svg></button>
-          <p class="shelf-caption" aria-live="polite">읽을 사건 기록을 골라보세요.</p>
+          <button class="shelf-caption" type="button" aria-live="polite" aria-atomic="true">
+            <svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg>
+            <span>천문관의 마지막 리허설</span>
+          </button>
           <button class="plate" type="button" data-shelf-step="1" aria-label="다음 기록"><svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button>
         </div>
       </div>
@@ -157,9 +260,10 @@
                 <span class="book-spine" aria-hidden="true"></span>
                 <span class="book-edge" aria-hidden="true"></span>
                 <span class="cover cover-planetarium">
+                  <span class="raised-bands" aria-hidden="true"></span>
                   <span class="cover-index">사건 기록 01</span>
                   <span class="cover-name">천문관의<br>마지막 리허설</span>
-                  <img src="planetarium/cover-mark.svg" alt="">
+                  <svg class="case-stamp" viewBox="0 0 180 180" aria-hidden="true"><use href="library/engravings.svg#observatory"/></svg>
                   <span class="cover-brand" lang="en">Traces of Guilt</span>
                 </span>
               </span>
@@ -173,7 +277,7 @@
             <button class="close-book plate" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-close-book"/></svg> 책 덮기</button>
             <nav class="bookmarks" aria-label="책갈피">
               <button class="plate" type="button" data-bookmark="intro" data-page="0" hidden><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg> 소개</button>
-              <button class="plate" type="button" data-bookmark="scene" data-page="0"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg> 현장</button>
+              <button class="plate" type="button" data-bookmark="scene" data-page="0"><svg class="icon" aria-hidden="true"><use href="#icon-scene"/></svg> 현장</button>
               <button class="plate" type="button" data-bookmark="hints"><svg class="icon" aria-hidden="true"><use href="#icon-key"/></svg> 힌트</button>
               <button class="plate" type="button" data-bookmark="answer"><svg class="icon" aria-hidden="true"><use href="#icon-seal"/></svg> 정답</button>
             </nav>
@@ -207,7 +311,7 @@
   </dialog>
 
   <dialog class="record-lock" aria-labelledby="record-lock-title">
-    <svg class="icon" aria-hidden="true"><use href="#icon-key"/></svg>
+    <svg class="icon" aria-hidden="true"><use href="#icon-padlock"/></svg>
     <h2 id="record-lock-title"></h2>
     <form method="dialog">
       <label for="record-passcode">네 자리 비밀번호</label>
@@ -304,23 +408,28 @@
   </template>
   <template id="preview-cover">
     <span class="cover cover-alpine">
+      <span class="raised-bands" aria-hidden="true"></span>
       <span class="cover-index">사건 기록 02</span>
-      <span class="cover-name">알프스 산장의<br>비밀</span>
-      <span class="mountain-mark" aria-hidden="true"></span>
+      <span class="cover-name">알프스<br>산장의 비밀</span>
+      <svg class="case-stamp" viewBox="0 0 180 180" aria-hidden="true"><use href="library/engravings.svg#lodge"/></svg>
       <span class="cover-brand" lang="en">Traces of Guilt</span>
     </span>
   </template>
   <template id="gyeongseong-cover">
     <span class="cover cover-gyeongseong">
+      <span class="raised-bands" aria-hidden="true"></span>
       <span class="cover-index">사건 기록 03</span>
       <span class="cover-name">경성의 밤</span>
+      <svg class="case-stamp" viewBox="0 0 180 180" aria-hidden="true"><use href="library/engravings.svg#roof"/></svg>
       <span class="cover-brand" lang="en">Traces of Guilt</span>
     </span>
   </template>
   <template id="case04-cover">
     <span class="cover cover-case04">
+      <span class="raised-bands" aria-hidden="true"></span>
       <span class="cover-index">사건 기록 04</span>
       <span class="cover-name">미정</span>
+      <svg class="case-stamp" viewBox="0 0 180 180" aria-hidden="true"><use href="library/engravings.svg#key"/></svg>
       <span class="cover-brand" lang="en">Traces of Guilt</span>
     </span>
   </template>
