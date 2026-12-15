@@ -11,7 +11,7 @@ export const gyeongseong = {
     ],
     period: "일제강점기 · 경성",
     video: {
-      src: "gyeongseong/CASE03_Intro_Final.mp4?v=web1",
+      src: "gyeongseong/CASE03_Intro_Final.mp4?v=gs-alley-1fe392d67b",
       poster: "gyeongseong/CASE03_Intro_Final.jpg"
     },
     description: [
