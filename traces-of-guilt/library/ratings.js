@@ -1,7 +1,9 @@
 function ratingRow(label, value) {
-  const stars = Array.from({ length: 5 }, (_, i) =>
-    `<svg viewBox="0 0 24 24" class="rating-star${i < value ? " filled" : ""}"><use href="#rating-star"/></svg>`
-  ).join("");
+  const score = Number(value);
+  const stars = Array.from({ length: 5 }, (_, i) => {
+    const half = score === i + .5 ? '<use href="#rating-star" class="half" clip-path="url(#rating-half)"/>' : "";
+    return `<svg viewBox="0 0 24 24" class="rating-star${i + 1 <= score ? " filled" : ""}"><use href="#rating-star"/>${half}</svg>`;
+  }).join("");
   return `<div class="rating-row"><span>${label}</span>
     <span class="rating-stars">${value ? stars : "미정"}</span></div>`;
 }

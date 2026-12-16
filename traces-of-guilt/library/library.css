@@ -503,7 +503,7 @@
   fill: #101712;
   filter: drop-shadow(0 1px 1px #0c0604);
 }
-.rating-star.filled { fill: url("#icon-brass") #f1c679; stroke: #ffde99; stroke-width: .9; }
+.rating-star.filled, .rating-star .half { fill: url("#icon-brass") #f1c679; stroke: #ffde99; stroke-width: .9; }
 
 @media (prefers-reduced-motion: no-preference) {
   .is-tracing .rating-link circle { animation: rating-pin .08s both; }
