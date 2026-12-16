@@ -1,3 +1,5 @@
+const studioAlley = "gyeongseong/studio-alley.png?v=gs-alley-66c7cc9ec0";
+
 function plate(name, alt) {
   return { image: `gyeongseong/solution/${name}.jpg?v=gs-masahiro-front`, alt, imageRatio: 1.5, frame: [0, 0, 100, 100] };
 }
@@ -7,7 +9,7 @@ export const gyeongseong = {
   scene: {
     locations: [
       { map: "studio", title: "사진관 실내", image: "gyeongseong/main.png?v=gs-five-clues" },
-      { map: "alley", title: "사진관 옆 골목", image: "gyeongseong/studio-alley.png" }
+      { map: "alley", title: "사진관 옆 골목", image: studioAlley }
     ],
     period: "일제강점기 · 경성",
     video: {
@@ -98,7 +100,7 @@ export const gyeongseong = {
     steps: [
       {
         title: "창문 바로 아래",
-        image: "gyeongseong/studio-alley.png", alt: "사진관 창문 아래 쓰러진 이점례와 손 옆의 초록색 쪽지",
+        image: studioAlley, alt: "사진관 창문 아래 쓰러진 이점례와 손 옆의 초록색 쪽지",
         frame: [14, 9, 84, 70], circles: [[78.7, 57.2, 2.7, 2.8]],
         text: "이점례가 쓰러져 있던 곳은 일하던 사진관의 창문 바로 아래였어요. 손끝에 초록색 종이가 한 장 보이네요. 점례는 무슨 일로 밤에 골목까지 나온 걸까요?"
       },

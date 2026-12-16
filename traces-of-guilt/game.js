@@ -2,7 +2,7 @@ import { createIntroFilm } from "./intro-film.js?v=engraved";
 import { createShelfPreview } from "./library/ratings.js";
 import { caseFile } from "./case-data.js?v=solution-time";
 import { alpineLodge } from "./alpine-lodge/case-data.js?v=alpine-answer-video";
-import { gyeongseong } from "./gyeongseong/case-data.js?v=gs-alley-1fe392d67b";
+import { gyeongseong } from "./gyeongseong/case-data.js?v=gs-alley-66c7cc9ec0";
 import { case04 } from "./case-04/case-data.js?v=case04-draft";
 
 const entrance = document.querySelector(".entrance");
