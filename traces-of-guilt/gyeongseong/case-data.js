@@ -95,7 +95,7 @@ export const gyeongseong = {
     suspectId: "han-oksun",
     video: {
       title: "사건 재구성 영상",
-      youtubeId: "dKZpnlGF7B0"
+      youtubeId: "ytlOBUin4HQ"
     },
     steps: [
       {
