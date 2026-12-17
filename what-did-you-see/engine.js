@@ -1,15 +1,21 @@
 export const roles = ['A', 'B', 'C', 'D']
 export const observation = 60000
 export const discussion = 180000
+export const intermission = 4000
+export const talkStart = observation + intermission
 
 export function clockAt(start, now = Date.now()) {
   const elapsed = Math.max(0, now - start)
   const watching = elapsed < observation
+  if (!watching && elapsed < talkStart) {
+    return {phase:'intermission', watching, left:talkStart-elapsed, text:''}
+  }
+  const phase = watching ? 'watch' : 'talk'
   const duration = watching ? observation : discussion
-  const left = Math.max(0, observation + (watching ? 0 : discussion) - elapsed)
+  const left = Math.max(0, (watching ? observation : talkStart + discussion) - elapsed)
   const seconds = Math.ceil(left / 1000)
   const pad = n => String(n).padStart(2, '0')
-  return { watching, left, seconds, portion: left / duration, text: `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}` }
+  return { phase, watching, left, seconds, portion: left / duration, text: `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}` }
 }
 
 export function accepts(item, guess) {
@@ -119,8 +125,8 @@ export function advance(game, halls) {
 // Advance a single phase with the same persisted clock used for normal expiry.
 export function endPhase(record,phase,now=Date.now()) {
   const clock=clockAt(record.start,now)
-  if (!clock.left || clock.watching!==(phase==='watch')) return false
-  record.start=now-observation-(clock.watching?0:discussion)
+  if (!clock.left || phase!==clock.phase || phase==='intermission') return false
+  record.start=now-(clock.watching ? observation : talkStart+discussion)
   return true
 }
 

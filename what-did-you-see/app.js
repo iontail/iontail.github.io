@@ -3,8 +3,12 @@ import {readyProjector,feedFilm} from './projector.js'
 import {roles,clockAt,accepts,programFor,validate,ladder,newGame,advance,standings,endPhase,resizeTeams,partner,activeTicket,ticketRounds,reserve,restoreGame} from './engine.js'
 import {icon,friend,crew,colors} from './pixels.js'
 import {badgeIcon,ticketInfo,ticketBadge,ticketRack,marqueeTitle,masthead,loading,transfer} from './arcade.js'
-import {dial,mountDial} from './stopwatch.js'
-import {lobby,leaveLobby,resumeLobby,enter,enterMenu} from './lobby.js'
+import {dial,mountDial,jolt} from './stopwatch.js'
+import {pauseCard,drawPause} from './interlude.js'
+import {stopTick} from './ticking.js'
+import {soundKey,showVolume,closeVolume,syncSound,unlockAudio,chime,tick as playBeat} from './sound.js'
+import {lobby,resumeLobby,enterMenu} from './lobby.js'
+import {openPlayer} from './player.js'
 import qr from './lib/qr.js'
 
 const $=selector=>document.querySelector(selector)
@@ -24,25 +28,6 @@ const scoreButton=()=>btn('scores',badgeIcon('cup')+'현재 점수','score-key')
 const settingsButton=()=>btn('settings',badgeIcon('gear')+'진행 관리','settings-key')
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,reduce.matches?0:ms))
 let mode,g,p,pack,deck,answers,posters,halls,host,busy=false,task=0,timer,activeClock,draft='',toastTimer
-let audio, sound = localStorage.getItem(key+'sound') !== 'off'
-const sounds = { tap:[380,610], ticket:[440,720,880], success:[523,659,784,1046], shutter:[330,220], ready:[587,880], feed:[150,247],bell1:[523],bell2:[659],bell3:[784],bell4:[1046,1318] }
-function chime(name='tap') {
-  if (!sound || !window.AudioContext) return
-  audio ??= new AudioContext()
-  if (audio.state === 'suspended') audio.resume().catch(()=>{})
-  sounds[name].forEach((hz,i)=>{
-    const wave=audio.createOscillator(), gain=audio.createGain()
-    const t=audio.currentTime+i*(name==='tap'?.04:.085)
-    wave.type='triangle'
-    wave.frequency.value=hz
-    gain.gain.setValueAtTime(.0001,t)
-    gain.gain.exponentialRampToValueAtTime(.075,t+.008)
-    gain.gain.exponentialRampToValueAtTime(.0001,t+.14)
-    wave.connect(gain).connect(audio.destination)
-    wave.start(t)
-    wave.stop(t+.15)
-  })
-}
 function say(message) {
   clearTimeout(toastTimer)
   $('#message').textContent=message
@@ -50,6 +35,8 @@ function say(message) {
 }
 function view(content, type='') {
   clearTimeout(timer)
+  stopTick()
+  closeVolume()
   activeClock=null
   task++
   screen.className=type
@@ -58,7 +45,7 @@ function view(content, type='') {
   screen.focus({preventScroll:true})
 }
 function top(left, right='') {
-  return `<header class="bar"><div>${left}</div><div>${right}</div></header>`
+  return `<header class="bar"><div>${left}</div><div>${right}${soundKey()}</div></header>`
 }
 function stage(content, type='') {
   return `<section class="stage ${type}">${content}</section>`
@@ -89,15 +76,24 @@ function pictures(id,list=roles,kind='photos',covered=false) {
   }).join('')}</div>`
 }
 function clock(record,onChange) {
-  let watching, renderDial, lastDial, ended=false
+  let phase, renderDial, lastDial, lastBeat, ended=false
   const tick=()=>{
     clearTimeout(timer)
+    if(document.hidden)return
     const now=clockAt(record.start)
-    if (watching!==now.watching) {
-      const first=watching===undefined
-      watching=now.watching
-      onChange(watching,first)
-      if (!first) chime('shutter')
+    if (phase!==now.phase) {
+      const first=phase===undefined
+      phase=now.phase
+      lastBeat=undefined
+      if(mode==='player')closeVolume()
+      stopTick()
+      onChange(phase,first)
+      if (!first) chime(phase==='intermission'?'shutter':'talk')
+    }
+    if (phase==='intermission') {
+      drawPause($('.interlude canvas'),now.left,reduce.matches)
+      timer=setTimeout(tick,Math.min(reduce.matches?100:33,now.left))
+      return
     }
     const el=$('.dial')
     if (!el) return
@@ -106,7 +102,16 @@ function clock(record,onChange) {
       renderDial=mountDial(el)
     }
     renderDial(now)
+    // Resynchronise at the next boundary, even after a slow frame or a skipped phase.
+    const step=now.left<=3000?250:now.left<=10000?500:1000
+    const beat=Math.ceil(now.left/step)*step
+    if (beat && beat!==lastBeat && (lastBeat!==undefined || beat<=10000)) {
+      playBeat(beat)
+      if(beat<=10000&&!reduce.matches)jolt(el,beat)
+    }
+    lastBeat=beat
     if (!now.left&&!ended) {
+      stopTick()
       ended=true
       screen.classList.add('time-up')
       all('.prompt').forEach(n=>n.textContent='대표 한 명이 답을 발표해 줘!')
@@ -114,7 +119,7 @@ function clock(record,onChange) {
       const next=$('.student-next')
       if(next) next.classList.add('gold')
     }
-    if (now.left) timer=setTimeout(tick,Math.min(80,now.left))
+    if (now.left) timer=setTimeout(tick,Math.min(80,now.left%step||step))
   }
   activeClock=tick
   tick()
@@ -139,69 +144,8 @@ function home() {
   if (location.search) history.replaceState(null,'',location.pathname)
   document.title='너 뭐 봤어? | 4인 협동 영화 추리 게임'
   view('', 'lobby-host')
-  if (!resumeLobby(screen)) lobby(screen, sound)
-}
-
-function practice() {
-  mode='practice'
-  const origin=$('.machine-display')?.getBoundingClientRect()
-  const backdrop=$('.lobby')
-  if (reduce.matches) leaveLobby()
-  view(`<section class="player-box">
-    <div class="video-stage"><video playsinline preload="auto" controls></video>
-    <div class="loading">${loading('영상 준비 중')}</div>
-    <div class="missing" hidden>${crew('working')}<h1>연습 영상 준비 중</h1>${back('돌아가기')}</div>
-    <div class="replay" hidden></div></div>
-    <div class="video-options">${btn('restart',icon('replay')+'다시 보기','minor')}${btn('home',icon('close')+'닫기','white')}</div>
-  </section>`,'practice')
-  if (origin && !reduce.matches) {
-    const x=origin.left+origin.width/2-innerWidth/2,y=origin.top+origin.height/2-innerHeight/2
-    enter('practice')
-    backdrop.inert=true
-    screen.prepend(backdrop)
-    const box=$('.player-box')
-    const expand=box.animate([
-      {transform:`translate(${x}px,${y}px) scale(${origin.width/innerWidth},${origin.height/innerHeight})`,borderRadius:'38px'},
-      {transform:'none',borderRadius:'0'}
-    ],{duration:620,delay:96,fill:'backwards',easing:'cubic-bezier(.45,.02,.14,1)'})
-    expand.onfinish=()=>{
-      if (!box.isConnected) return
-      leaveLobby()
-      backdrop.remove()
-      backdrop.inert=false
-    }
-  }
-  const video=$('video')
-  const failed=()=>{
-    if (!video.isConnected) return
-    video.hidden=true
-    $('.loading').hidden=$('.replay').hidden=$('.video-options').hidden=true
-    $('.missing').hidden=false
-  }
-  const prompt=(end=false)=>{
-    if (!video.isConnected||video.hidden) return
-    $('.loading').hidden=true
-    $('.replay').hidden=false
-    $('.replay').innerHTML=btn(end?'restart':'play',icon('play')+(end?'다시 보기':'재생'),'gold jumbo')
-  }
-  video.onerror=failed
-  video.oncanplay=()=>{if(video.isConnected) $('.loading').hidden=true}
-  video.onplaying=()=>{if(video.isConnected) $('.replay').hidden=$('.loading').hidden=true}
-  video.onended=()=>prompt(true)
-  video.src='./media/practice.mp4'
-  video.play().catch(error=>error.name==='NotAllowedError'?prompt():failed())
-}
-function closeVideo() {
-  const video=$('video')
-  if (!video) return
-  const backdrop=$('.lobby')
-  if (backdrop) {
-    backdrop.inert=false
-    leaveLobby()
-  }
-  video.pause()
-  video.removeAttribute('src')
-  video.load()
+  if (!resumeLobby(screen)) lobby(screen)
+  else syncSound()
 }
 
 async function rip(el) {
@@ -267,8 +211,14 @@ function playerReady() {
 function playerRound() {
   const id=playerId(),seat=roles.indexOf(p.role)
   view('','night')
-  clock(p,(watching,first)=>{
+  clock(p,(phase,first)=>{
     const header=playerTop(`<span class="player-name" style="--tint:${colors[seat]}">${friend(seat)} ${p.role}번</span>`,badge())
+    if(phase==='intermission'){
+      screen.className='night between'
+      screen.innerHTML=header+pauseCard
+      return
+    }
+    const watching=phase==='watch'
     screen.className=`night ${watching?'watch':'discuss'}`
     const hasNext=p.index+1<halls[p.hall].length
     const next=hasNext
@@ -279,7 +229,7 @@ function playerRound() {
         ${early(true)}</div></section>` :
       stage(`${marqueeTitle('너 뭐 봤어?')}${dial()}${crew('chatting')}
         <p class="prompt">각자 본 걸 말로 설명해 봐!</p>
-        <div class="student-steps">${next}</div>`,first?'':'shutter'))
+        <div class="student-steps">${next}</div>`,first?'':'talk-entry'))
   })
 }
 async function beginRound(button) {
@@ -554,13 +504,19 @@ function hostPhotos() {
 }
 function hostRound() {
   posters.load(currentId())
-  view(roundTop()+`<section class="showing ${g.hidden?'concealed':''}">
-    <div class="wall">${hostPhotos()}</div>
-    <div class="control">${dial()}<div class="phase-tools"></div>
-    <div class="cover-switch">${coverKey()}</div></div></section>`,'night host')
-  clock(g,(watching,first)=>{
-    $('.showing').classList.toggle('debate',!watching)
-    if (!watching&&!first) $('.dial').classList.add('expand')
+  view(roundTop(),'night host')
+  clock(g,(phase,first)=>{
+    screen.querySelector('.interlude,.showing')?.remove()
+    if(phase==='intermission'){
+      screen.insertAdjacentHTML('beforeend',pauseCard)
+      return
+    }
+    const watching=phase==='watch'
+    screen.insertAdjacentHTML('beforeend',`<section class="showing ${g.hidden?'concealed':''} ${watching?'':'debate'}">
+      <div class="wall">${hostPhotos()}</div>
+      <div class="control">${dial()}<div class="phase-tools"></div>
+      <div class="cover-switch">${coverKey()}</div></div></section>`)
+    if (!watching&&!first) $('.showing').classList.add('talk-entry')
     fillTools(watching)
   })
 }
@@ -572,7 +528,7 @@ function toggleCover() {
   $('.cover-switch').innerHTML=coverKey()
 }
 function markAnswer(text) {
-  if(g.stage!=='round'||clockAt(g.start).watching||g.marks[currentId()])return
+  if(g.stage!=='round'||clockAt(g.start).phase!=='talk'||g.marks[currentId()])return
   draft=text.trim()
   if(!draft)return say('발표한 제목을 입력해 줘.')
   const correct=accepts(answers[currentId()],draft)
@@ -693,29 +649,18 @@ function manage() {
 const actions={
   home() {
     $('dialog[open]')?.close()
-    if(mode==='player'&&p.manual&&p.start&&!clockAt(p.start).watching)sessionStorage.removeItem(key+'manual')
-    const video=mode==='practice'
-    closeVideo()
-    if(video)return home()
+    if(mode==='player'&&p.manual&&p.start&&clockAt(p.start).phase==='talk')sessionStorage.removeItem(key+'manual')
     return transfer('',home,{quick:true,reverse:true})
   },
   admin() {return enterMenu('admin',screen,lockAdmin,chime)},
   players() {return enterMenu('players',screen,()=>playerTickets(),chime)},
-  practice,
-  play() {$('video').play().catch(()=>say('재생 버튼을 다시 눌러 줘.'))},
-  restart() {$('video').currentTime=0;actions.play()},
+  practice(_,button) {return openPlayer(button)},
   fullscreen() {
     if (document.fullscreenElement)document.exitFullscreen()
     else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>say('이 브라우저에서는 전체화면을 쓸 수 없어.'))
     else say('이 브라우저에서는 전체화면을 쓸 수 없어.')
   },
-  sound(_,button) {
-    sound=!sound
-    localStorage.setItem(key+'sound',sound?'on':'off')
-    button.innerHTML=badgeIcon(sound?'sound':'mute')
-    button.setAttribute('aria-label',sound?'소리 끄기':'소리 켜기')
-    if(sound)chime()
-  },
+  sound(_,button) {showVolume(button)},
   'player-halls'() {return transfer('',()=>playerTickets(p),{quick:true,reverse:true})},
   async pick(val,el) {
     if(mode==='admin') {
@@ -919,17 +864,23 @@ screen.addEventListener('submit',event=>{
   if (mode==='admin'&&event.target.id==='guess') markAnswer($('#answer').value)
 })
 document.addEventListener('keydown',e=>{
-  if (e.key==='Escape'&&mode==='practice') actions.home()
-  if (e.key==='Escape'&&mode==='player') $('dialog[open]')?.close()
+  if (!e.defaultPrevented&&e.key==='Escape'&&mode==='player') $('dialog[open]')?.close()
 })
 function resync() {
   if (document.hidden) {
+    clearTimeout(timer)
+    stopTick()
     if (mode==='player'&&p.start) document.body.classList.add('away')
     return
   }
 
   activeClock?.()
   document.body.classList.remove('away')
+}
+for (const name of ['pointerdown','keydown']) {
+  document.addEventListener(name,()=>{
+    if(activeClock)unlockAudio()
+  })
 }
 document.addEventListener('visibilitychange',resync)
 window.addEventListener('pageshow',resync)

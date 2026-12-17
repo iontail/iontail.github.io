@@ -27,15 +27,26 @@ export function mountDial(el) {
   const ticks=el.querySelectorAll('.tick')
   const label=el.querySelector('b span')
   const digits=el.querySelector('strong')
+  let watching
   return time=>{
     el.style.setProperty('--fraction',time.portion)
-    if (digits.textContent===time.text) return
+    if (digits.textContent===time.text && time.watching===watching)return
+    watching=time.watching
     digits.textContent=time.text
     label.textContent=time.watching?'사진 관찰':'토의 시간'
     el.classList.toggle('urgent',time.seconds<=10)
+    if(!time.left||time.seconds>10)el.getAnimations().filter(a=>a.id==='pulse').forEach(a=>a.cancel())
     el.classList.toggle('talk',!time.watching)
     const duration=time.watching?observation:discussion
     const lit=Math.ceil(ticks.length*time.left/duration)
     ticks.forEach((tick,i)=>tick.classList.toggle('on',i<lit))
   }
+}
+
+export function jolt(el,beat) {
+  const strong=beat<=3000
+  const shift=strong?1.25:.82
+  el.animate([0,-1,1,-.6,.5,0].map(amount=>({
+    transform:`translateX(${shift*amount}%) rotate(${.5*amount}deg)`
+  })),{id:'pulse',duration:strong?155:195,easing:'steps(9,end)'})
 }

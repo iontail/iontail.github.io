@@ -1,4 +1,5 @@
 import {icon,crew} from './pixels.js'
+import {soundKey} from './sound.js'
 import {badgeIcon,loading} from './arcade.js'
 let scene,device
 
@@ -13,7 +14,7 @@ function ribbon() {
     </g>
   </svg>`
 }
-export function lobby(root,sound) {
+export function lobby(root) {
   root.innerHTML=`<section class="lobby hero boot" data-enter>
     ${ribbon()}
     <div class="decor" aria-hidden="true">${icon('spark')}${icon('spark')}${icon('spark')}${icon('spark')}</div>
@@ -25,11 +26,11 @@ export function lobby(root,sound) {
     <div class="machine" role="group" aria-label="발권기 메뉴">
       <div class="machine-display">${crew()}</div>
       <button data-act="players" aria-label="플레이어 입장">플레이어 입장 ${icon('next')}</button>
-      <button data-act="practice" aria-label="연습문제">${icon('play')} 연습문제</button>
+      <button data-act="practice" aria-label="설명 영상" aria-haspopup="dialog">${icon('play')} 설명 영상</button>
       <button data-act="admin" aria-label="관리자 모드">관리자 모드</button>
     </div>
     <div class="utilities">
-      <button data-act="sound" aria-label="${sound?'소리 끄기':'소리 켜기'}">${badgeIcon(sound?'sound':'mute')}</button>
+      ${soundKey('')}
       <button data-act="fullscreen" aria-label="전체화면">${badgeIcon('screen')}</button>
     </div>
     </div>
@@ -49,11 +50,16 @@ export function lobby(root,sound) {
 export function leaveLobby() {device?.stop()}
 export function resumeLobby(root) {
   if (!scene) return false
-  root.append(scene)
+  if (scene.parentElement!==root) root.append(scene)
   device?.resume()
   return true
 }
 export function enter(key) {return device?.enter(key)}
+export function displayCorners() {
+  if (device?.valid() && device.glassCorners()) return device.glassCorners()
+  const {left,right,top,bottom}=scene.querySelector('.machine-display').getBoundingClientRect()
+  return [[left,top],[right,top],[right,bottom],[left,bottom]]
+}
 
 // Keep the live glass above the destination until its last LEDs open.
 export async function enterMenu(name,root,change,sound) {

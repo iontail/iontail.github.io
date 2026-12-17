@@ -22,7 +22,7 @@ export function buildMachine(sceneEl) {
   const reflected=display.uniforms
   const displayEl=sceneEl.querySelector('.machine-display')
   const shadow=sceneEl.querySelector('.shadow')
-  let width,height,scale,cx,cy,focal,compact
+  let width,height,scale,cx,cy,focal,compact,glassCorners
   let frame=0, previous=0,ledTime=0,introStart,active=true,lost=false
   let aimX=0,aimY=0,x=0,y=0,down='',hover='',travel=null,elapsed=0
   let intro=motion.matches?3000:0
@@ -36,6 +36,7 @@ export function buildMachine(sceneEl) {
   function fitElement(el,px,py,pz,w,h) {
     const minHeight=compact?Math.max(h,43/scale):h
     const corners=[[-1,1],[1,1],[1,-1],[-1,-1]].map(([a,b])=>point(px+a*w/2,py+b*minHeight/2,pz))
+    if(el===displayEl)glassCorners=corners
     const xs=corners.map(c=>c[0]),ys=corners.map(c=>c[1])
     const x0=Math.min(...xs),y0=Math.min(...ys)
     Object.assign(el.style,{left:x0+'px',top:y0+'px',width:Math.max(...xs)-x0+'px',height:Math.max(...ys)-y0+'px',
@@ -214,5 +215,5 @@ export function buildMachine(sceneEl) {
     sceneEl.style.setProperty('--brand',1)
   },{once:true})
   layout()
-  return {enter,stop,resume,cancel:finish,valid:()=>!lost}
+  return {enter,stop,resume,cancel:finish,valid:()=>!lost,glassCorners:()=>glassCorners}
 }

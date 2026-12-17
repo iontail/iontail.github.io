@@ -221,7 +221,7 @@ export function cabinet(scene,display) {
     keys.push({name,moving,x,y,w,h,press:0,hover:0})
   }
   key('players','플레이어 입장',0,-.613,4.75,.925,amber)
-  key('practice','연습문제',-1.249,-1.76,2.253,.792,mint)
+  key('practice','설명 영상',-1.249,-1.76,2.253,.792,mint)
   key('admin','관리자 모드',1.249,-1.76,2.253,.792,plastic)
 
   const slotY=-2.69
