@@ -1,0 +1,1 @@
+Cinema UI is a renamed subset of Pretendard Variable for the Korean user interface. It is distributed under the SIL Open Font License 1.1. See FONT-LICENSE.txt for copyright and license details. The original full Pretendard Variable font is included for additional characters in team names and guesses.

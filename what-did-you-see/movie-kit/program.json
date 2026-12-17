@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "category": {
+    "id": "movie",
+    "label": "영화"
+  },
+  "sections": [
+    {
+      "id": "h1",
+      "label": "1관",
+      "questions": [
+        "m01",
+        "m02"
+      ]
+    },
+    {
+      "id": "h2",
+      "label": "2관",
+      "questions": [
+        "m03",
+        "m04"
+      ]
+    },
+    {
+      "id": "h3",
+      "label": "3관",
+      "questions": [
+        "m05",
+        "m06"
+      ]
+    }
+  ],
+  "questions": {
+    "m01": {
+      "clues": {
+        "A": {
+          "src": "images/m01/A.jpg",
+          "alt": "빙판 위에서 연기하는 피겨 선수"
+        },
+        "B": {
+          "src": "images/m01/B.jpg",
+          "alt": "눈길에서 썰매를 끄는 순록"
+        },
+        "C": {
+          "src": "images/m01/C.jpg",
+          "alt": "눈사람의 당근 코에 매달린 작은 동물"
+        },
+        "D": {
+          "src": "images/m01/D.jpg",
+          "alt": "‘쌍둥이의 가출’이라는 책 표지에 그려진 두 아이"
+        }
+      }
+    },
+    "m02": {
+      "clues": {
+        "A": {
+          "src": "images/m02/A.jpg",
+          "alt": "손가락에 반지를 끼워 주는 모습"
+        },
+        "B": {
+          "src": "images/m02/B.jpg",
+          "alt": "지팡이와 무기를 든 판타지 모험가들"
+        },
+        "C": {
+          "src": "images/m02/C.jpg",
+          "alt": "왕의 옷을 입은 남자"
+        },
+        "D": {
+          "src": "images/m02/D.jpg",
+          "alt": "산길을 걷는 배낭을 멘 사람들"
+        }
+      }
+    },
+    "m03": {
+      "clues": {
+        "A": {
+          "src": "images/m03/A.jpg",
+          "alt": "밤하늘에서 내리치는 번개"
+        },
+        "B": {
+          "src": "images/m03/B.png",
+          "alt": "숲속의 높은 성"
+        },
+        "C": {
+          "src": "images/m03/C.jpg",
+          "alt": "눈밭 위로 날개를 펼친 흰올빼미"
+        },
+        "D": {
+          "src": "images/m03/D.png",
+          "alt": "커다란 고깔모자와 망토를 쓴 인물이 그려진 책 표지"
+        }
+      }
+    },
+    "m04": {
+      "clues": {
+        "A": {
+          "src": "images/m04/A.jpg",
+          "alt": "궁궐에서 왕의 옷을 입고 손가락으로 브이를 그리는 사람"
+        },
+        "B": {
+          "src": "images/m04/B.jpg",
+          "alt": "풀숲을 걷는 호랑이"
+        },
+        "C": {
+          "src": "images/m04/C.jpg",
+          "alt": "산 아래 자리한 초가집"
+        },
+        "D": {
+          "src": "images/m04/D.jpg",
+          "alt": "칼을 든 무사들과 ‘반란’이라는 글자가 있는 영화 포스터"
+        }
+      }
+    },
+    "m05": {
+      "clues": {
+        "A": {
+          "src": "images/m05/A.jpg",
+          "alt": "보호 안경을 이마에 올린 사람"
+        },
+        "B": {
+          "src": "images/m05/B.jpg",
+          "alt": "나무에 달린 초록 바나나"
+        },
+        "C": {
+          "src": "images/m05/C.jpg",
+          "alt": "멜빵바지를 입은 두 사람"
+        },
+        "D": {
+          "src": "images/m05/D.jpg",
+          "alt": "뾰족한 모자와 큰 신발을 착용한 무대 위 네 사람"
+        }
+      }
+    },
+    "m06": {
+      "clues": {
+        "A": {
+          "src": "images/m06/A.jpg",
+          "alt": "큰 방패를 들고 늘어선 사람들"
+        },
+        "B": {
+          "src": "images/m06/B.jpg",
+          "alt": "외계 생명체를 마주 보는 아이"
+        },
+        "C": {
+          "src": "images/m06/C.png",
+          "alt": "가운데로 주먹을 모은 사람들"
+        },
+        "D": {
+          "src": "images/m06/D.jpg",
+          "alt": "무늬가 선명한 소고기"
+        }
+      }
+    }
+  }
+}

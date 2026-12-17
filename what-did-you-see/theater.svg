@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 210" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <defs>
+    <path id="spark" d="M2 0h1v2h2v1H3v2H2V3H0V2h2Z"/>
+    <g id="side">
+      <path fill="#07112f" d="M0 0H59V5H54V12H48V18H44V24H39V31H33V38H29V45H25V52H21V60H16V68H13V77H9V96H6V110H9V133H13V155H17V174H20V193H0Z"/>
+      <path fill="#193c89" d="M0 0H54V5H49V11H43V17H38V23H34V30H28V37H24V44H20V51H16V59H12V67H9V76H6V94H3V111H6V133H10V155H14V174H16V190H0Z"/>
+      <path fill="#112b65" d="M14 0H38V8H33V15H28V22H24V29H20V36H16V44H13V52H9V63H6V73H3V85H1V66H3V52H6V41H9V25H12V13H14Z"/>
+      <path fill="#2850a6" d="M0 0H13V9H10V17H8V29H5V41H2V54H0ZM22 0H25V8H22V14H20V22H16V16H18V9H20V4H22Z"/>
+      <path fill="#0a2052" d="M0 46H3V61H1V74H0ZM0 118H2V142H5V167H9V183H0Z"/>
+      <path fill="#2e56a4" d="M37 12H42V8H45V5H48V0H41V6H37ZM18 42H21V36H25V30H28V23H26V27H22V34H18Z"/>
+      <path fill="#2e4675" d="M0 91H8V95H10V103H7V106H0Z"/>
+      <path fill="#dfa542" d="M0 94H6V96H9V101H5V103H0Z"/>
+      <path fill="#754413" d="M0 99H5V98H9V101H5V103H0Z"/>
+      <path fill="#ffd771" d="M0 94H6V96H0Z"/>
+      <g fill="#4f79be"><use href="#spark" x="76" y="31"/><use href="#spark" x="152" y="17"/><use href="#spark" x="30" y="138"/></g>
+      <path fill="#618cc7" d="M52 62h2v2h-2ZM121 38h2v2h-2ZM158 158h2v2h-2ZM65 164h2v2h-2ZM83 55h1v1h-1ZM32 76h2v2h-2ZM99 14h1v1h-1ZM141 181h1v1h-1ZM19 118h2v2h-2Z"/>
+    </g>
+    <pattern id="seat" width="30" height="26" patternUnits="userSpaceOnUse">
+      <path fill="#1d3971" d="M1 26V9H3V5H6V3H9V2H21V3H24V5H27V9H29V26Z"/>
+      <path fill="#102554" d="M1 26V11H3V8H6V6H9V5H21V6H24V8H27V11H29V26Z"/>
+      <path fill="#0a1b40" d="M3 20h24v6H3ZM0 15h4v11H0ZM26 15h4v11h-4Z"/>
+    </pattern>
+    <g id="seats">
+      <path fill="url(#seat)" d="M0 0H420V26H0Z"/>
+      <path fill="#02081b" d="M0 0H420V26H0Z" opacity=".25"/>
+    </g>
+  </defs>
+  <use href="#side" opacity=".84"/>
+  <use href="#side" transform="translate(400 0) scale(-1 1)" opacity=".84"/>
+  <use href="#seats" transform="translate(-10 186)"/>
+  <use href="#seats" transform="translate(-25 197)"/>
+</svg>
