@@ -607,9 +607,11 @@ figure figcaption{font-family:var(--pixel);font-weight:700;line-height:1.44;left
   .showing.debate .control{--size:min(22vw,28vh)}
   .showing.debate .phase-tools,.judgment,#guess{gap:7px}
   #guess label{display:none}
-  .discuss .stage{--size:32vh;gap:2vh}
+  .discuss .stage{--size:32vh;gap:2vh;padding-block:2vh max(3vh,env(safe-area-inset-bottom))}
   .discuss .crew{display:none}
-  .discuss .stage h1{font-size:30px}
+  .discuss .stage h1{font-size:min(30px,8vh)}
+  .discuss .prompt{font-size:clamp(15px,5.3vh,18px)}
+  .discuss .student-steps .btn{min-height:46px;padding:.66em 1.1em .79em;font-size:clamp(15px,2vw,19px)}
   .solo-clock{--size:min(21vw,39vh);gap:2vh}
   .solo-clock .btn{min-width:0;padding:.7em .88em .84em;font-size:clamp(14px,2.1vw,18px)}
 }
