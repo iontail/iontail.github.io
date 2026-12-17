@@ -12,7 +12,7 @@ redirect_from:
 <section class="portfolio-intro" aria-labelledby="profile-name">
   <div class="portfolio-intro__text">
     <h1 id="profile-name">Chanhee Lee</h1>
-    <p class="portfolio-bio">I’m an undergraduate student interested in video understanding, particularly <strong>video summarization</strong>. My research interests also include <strong>video generation</strong> and <strong>world models</strong>. I’ll start as a Ph.D. student in 2027.</p>
+    <p class="portfolio-bio">I’m an undergraduate student interested in video understanding, particularly <strong>video summarization</strong>. My research interests also include <strong>video generation</strong> and <strong>world models</strong>. In 2027, I’ll join Seoul National University’s Graduate School of AI as a Ph.D. student in the Department of Artificial Intelligence.</p>
     <section class="portfolio-interests" aria-labelledby="research-interests">
       <h2 id="research-interests">Research Interest</h2>
       <ul role="list">
