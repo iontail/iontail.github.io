@@ -12,12 +12,13 @@ redirect_from:
 <section class="portfolio-intro" aria-labelledby="profile-name">
   <div class="portfolio-intro__text">
     <h1 id="profile-name">Chanhee Lee</h1>
-    <p class="portfolio-bio">I’m an undergraduate student interested in video understanding, particularly <strong>video summarization</strong>. Moreover, my current research in generative modeling focuses on <strong>world action models</strong> (WAM) based on video generation.</p>
+    <p class="portfolio-bio">I’m an undergraduate student interested in video understanding, particularly <strong>video summarization</strong>. My research interests also include <strong>video generation</strong> and <strong>world models</strong>. I’ll start as a Ph.D. student in 2027.</p>
     <section class="portfolio-interests" aria-labelledby="research-interests">
       <h2 id="research-interests">Research Interest</h2>
       <ul role="list">
         <li><i class="fa-solid fa-film" aria-hidden="true"></i> Video Summarization</li>
-        <li><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> World Action Model</li>
+        <li><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Video Generation</li>
+        <li><i class="fa-solid fa-cube" aria-hidden="true"></i> World Model</li>
       </ul>
     </section>
     <div class="portfolio-links portfolio-contact">
