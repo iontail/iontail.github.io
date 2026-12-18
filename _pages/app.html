@@ -41,9 +41,14 @@ header:
       <div class="catalog__grid">
         {% for project in projects %}
           {% assign preview = project.preview %}
+          {% assign thumb = project.thumbnail %}
           <article class="entry entry--{{ project.id }}" data-kind="{{ project.category }}" aria-labelledby="{{ project.id }}">
             <div class="entry__art" aria-hidden="true">
-              <img src="{{ project.image | relative_url }}" alt="" draggable="false">
+              <img src="{{ thumb.file | prepend: '/assets/images/app/' | relative_url }}"
+                   srcset="{{ project.image | relative_url }} 2x"
+                   width="{{ thumb.width }}" height="{{ thumb.height }}"
+                   {% if forloop.index > 2 %}loading="lazy"{% endif %}
+                   alt="" draggable="false">
             </div>
             <div class="entry__content">
               <span class="entry__platform">

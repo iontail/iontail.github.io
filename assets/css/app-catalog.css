@@ -209,9 +209,10 @@
   --paper: #0c1916;
 }
 .entry--traces-of-guilt .entry__art {
+  --room: url('../images/app/cellar-small.webp');
   background:
     linear-gradient(95deg, #06100ee8, #081411b8 45%, #071a1726 83%),
-    url('../images/app/cellar.webp') center / cover;
+    var(--room) center / cover;
 }
 .entry--traces-of-guilt .entry__art img {
   width: 138%;
@@ -241,7 +242,10 @@
 .entry--dollycue .entry__art {
   background:
     linear-gradient(105deg, #e3f1ff 4%, #e3f1ffed 32%, #e3f1ff9c 53%, transparent 75%),
-    url('/dollycue/assets/glass.webp') center / cover;
+    url('../images/app/glass.webp') center / cover;
+}
+@media (min-resolution: 1.5dppx) {
+  .entry--traces-of-guilt .entry__art { --room: url('../images/app/cellar.webp'); }
 }
 .entry--dollycue .entry__art img {
   width: 77%;
