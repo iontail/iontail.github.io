@@ -45,15 +45,6 @@ export function reserve(game) {
   game.stage='ready'
   return true
 }
-export function restoreGame(game) {
-  if(!game.deck&&game.size===2) {
-    game.used=game.used.flatMap(i=>[2*i,2*i+1])
-    if(game.hall!=null)game.hall*=2
-    if(game.picked!=null)game.picked*=2
-  }
-  game.deck=true
-  return game
-}
 
 export function validate(pack, groups, teams) {
   if (!teams.length || teams.some(name => !name.trim())) return '모든 조의 이름을 적어 줘.'
@@ -96,7 +87,7 @@ export function ladder(count) {
 }
 
 export function newGame(teams = ['1조','2조','3조'], size = 2) {
-  return {id: Date.now().toString(36), stage: 'setup', deck: true, size, teams, turn: 0, used: [], hall: null, index: 0, marks: {}, hidden: false}
+  return {id: Date.now().toString(36), stage: 'setup', size, teams, turn: 0, used: [], hall: null, index: 0, marks: {}, hidden: false}
 }
 
 export function standings(game) {

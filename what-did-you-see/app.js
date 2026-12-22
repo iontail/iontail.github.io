@@ -2,7 +2,7 @@ import {openAnswers} from './access.js'
 import {ticketCards} from './ticket-cards.js'
 import {pinField,updatePin,requestTicket} from './ticket-lock.js'
 import {readyProjector,feedFilm} from './projector.js'
-import {roles,clockAt,accepts,programFor,validate,ladder,newGame,advance,standings,endPhase,resizeTeams,partner,activeTicket,ticketRounds,reserve,restoreGame} from './engine.js'
+import {roles,clockAt,accepts,programFor,validate,ladder,newGame,advance,standings,endPhase,resizeTeams,partner,activeTicket,ticketRounds,reserve} from './engine.js'
 import {icon,friend,crew,colors} from './pixels.js'
 import {badgeIcon,ticketInfo,ticketBadge,ticketRack,marqueeTitle,masthead,loading,transfer} from './arcade.js'
 import {dial,mountDial,jolt} from './stopwatch.js'
@@ -19,9 +19,8 @@ const screen=$('#game')
 const params=new URLSearchParams(location.search)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const category={folder:'./movie-kit/',object:'영화 제목'}
-const key='cinema.v1.',adminKey=key+'control'
+const key='cinema.v1.'
 const html=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const read=(key,storage=localStorage)=>JSON.parse(storage.getItem(key)||'null')
 const btn=(name,label,type='',value='')=>`<button type="button" class="btn ${type}" data-act="${name}" data-val="${value}">${label}</button>`
 const back=(label='처음으로',action='home')=>btn(action,badgeIcon(action==='home'?'home':'back')+label,'minor')
 const small=(name,label,val='')=>btn(name,label,'minor',val)
@@ -133,7 +132,6 @@ function skipPhase(phase) {
   if(!record.start || (!student&&g.stage!=='round'))return
   if(endPhase(record,phase)) {
     if(student)sessionStorage.setItem(seatKey(),JSON.stringify(p))
-    else persist()
     activeClock?.()
   }
 }
@@ -187,13 +185,14 @@ function seatKey() {
   const slot=p.size===2?pair:p.hall
   return `${key}seat.${p.id}.${p.size}.${slot}.${p.index}`
 }
+const readSeat=()=>JSON.parse(sessionStorage.getItem(seatKey())||'null')
 const playerId=()=>halls[p.hall][p.index]
 const badge=()=>ticketBadge(activeTicket(p),p.index+1,p.manual&&p.index===0?0:p.size)
 const ticketParams=game=>new URLSearchParams({ticket:activeTicket(game)+1,q:game.index+1,size:game.manual?0:game.size,game:game.id,v:2})
 function chooseRole(index,role=null) {
   mode='player'
   p.index=index
-  const saved=read(seatKey(),sessionStorage)
+  const saved=readSeat()
   p.role=saved?.start?saved.role:role
   p.start=saved?.start||null
   history.replaceState(null,'','?'+ticketParams(p))
@@ -256,7 +255,7 @@ async function beginRound(button) {
       g.start=Date.now()
       g.stage='round'
       draft=''
-      commit()
+      drawGame()
     }
     chime('ready')
   } catch (error) {
@@ -300,23 +299,15 @@ const currentId = () => halls[g.hall]?.[g.index]
 const seat = () => g.draw.order[g.turn]
 const team = () => html(g.teams[seat()])
 const nameWidth = () => g.teams.some(name=>name.length>7)?' long-names':''
-function persist() {
-  halls=ticketRounds(deck,g.size)
-  localStorage.setItem(adminKey,JSON.stringify(g))
-}
-function commit() {
-  persist()
-  drawGame()
-}
-function clearAdmin() {
-  g=null
+function clearAdmin(keepGame=false) {
+  if(!keepGame)g=null
   answers=null
   posters?.close()
   posters=null
   draft=''
 }
-function lockAdmin() {
-  clearAdmin()
+function lockAdmin(temporary=false) {
+  clearAdmin(temporary)
   mode='lock'
   document.title='관리자 모드 | 너 뭐 봤어?'
   if (location.search!=='?admin') history.replaceState(null,'','?admin')
@@ -324,10 +315,10 @@ function lockAdmin() {
     <label for="password">비밀번호 숫자 4자리</label>
     ${pinField('password','access-error')}
     <div id="access-error" role="alert"></div>
-    <button type="submit" class="btn gold">입장하기 ${icon('next')}</button>
+    <button type="submit" class="btn gold">${temporary?'잠금 해제':'입장하기'} ${icon('next')}</button>
   </form>`:`<p class="restricted">진행자 노트북에서 로컬 주소로 열거나 HTTPS로 접속해 줘.</p>`
   view(top(back(),logo)+stage(`<div class="lock-art">${badgeIcon('lock')}</div>
-    ${marqueeTitle('관리자 모드')}${body}`,'access-stage'),'night')
+    ${marqueeTitle(temporary?'관리자 잠금':'관리자 모드')}${body}`,'access-stage'),'night')
   if (matchMedia('(pointer:fine)').matches) $('#password')?.focus({preventScroll:true})
 }
 async function unlockAdmin(form) {
@@ -347,18 +338,21 @@ async function unlockAdmin(form) {
   try {
     const result=await openAnswers(category.folder+'answers.json',password)
     if (!form.isConnected)return
-    const saved=restoreGame(read(adminKey)||newGame())
     const start=()=>{
       if (!form.isConnected)return
-      g=saved
+      if(!g) {
+        // Retire old browser saves only after a successful host login.
+        localStorage.removeItem(key+'control')
+        g=newGame()
+      }
       answers=result.answers
       posters=result.posters
       mode='admin'
       document.title='진행자 | 너 뭐 봤어?'
-      commit()
+      drawGame()
     }
     chime('ready')
-    if (saved.stage==='round')start()
+    if (g?.stage==='round')start()
     else await transfer('',start,{quick:true})
   } catch (e) {
     if (!form.isConnected)return
@@ -514,7 +508,6 @@ function hostRound() {
 }
 function toggleCover() {
   g.hidden=!g.hidden
-  persist()
   $('.showing').classList.toggle('concealed',g.hidden)
   $('.wall').innerHTML=hostPhotos()
   $('.cover-switch').innerHTML=coverKey()
@@ -525,7 +518,6 @@ function markAnswer(text) {
   if(!draft)return say('발표한 제목을 입력해 줘.')
   const correct=accepts(answers[currentId()],draft)
   g.marks[currentId()]={seat:seat(),guess:draft,correct}
-  persist()
   fillTools(false)
 }
 function showAnswer() {
@@ -663,7 +655,6 @@ const actions={
       if(g.stage!=='halls'||g.used.includes(+val))return
       g.picked=+val
       $('.ticket-cue').textContent=pickCue()
-      persist()
       all('.ticket').forEach(n=>{n.classList.toggle('chosen',n===el);n.setAttribute('aria-pressed',n===el)})
       const next=$('[data-act="confirm-hall"]')
       next.disabled=false
@@ -705,7 +696,7 @@ const actions={
   cancel() {$('dialog[open]').close()},
   lock() {
     $('dialog[open]')?.close()
-    lockAdmin()
+    lockAdmin(true)
   },
   scores:openScores,
   settings:manage,
@@ -724,21 +715,21 @@ const actions={
   'correct-old'(id) {
     if (!g.marks[id] || id===currentId()) return
     g.marks[id].correct=!g.marks[id].correct
-    commit()
+    drawGame()
     say('판정과 순위를 다시 계산했어.')
   },
   copy:copyLink,
   add() {
     if(g.teams.length>=6)return
     resizeTeams(g,g.teams.length+1)
-    commit()
+    drawGame()
     all('[data-team]').at(-1).select()
   },
   remove(val) {
     if(g.teams.length===1)return
     g.teams.splice(+val,1)
     resizeTeams(g,g.teams.length)
-    commit()
+    drawGame()
   },
   draw() {
     if(!validateSetup())return
@@ -748,18 +739,18 @@ const actions={
     g.stage='ladder'
     return transfer('',()=>{
       g.drawStart=Date.now()+(reduce.matches?0:170)
-      commit()
+      drawGame()
     },{quick:true})
   },
   'to-halls'() {
-    return transfer('',()=>{g.stage='halls';commit()},{quick:true})
+    return transfer('',()=>{g.stage='halls';drawGame()},{quick:true})
   },
   async 'confirm-hall'() {
     if(g.picked==null||g.used.includes(g.picked))return
     const ticket=$('.chosen')
     await rip(ticket)
     await feedFilm(ticket,screen,()=>{
-      if(reserve(g))commit()
+      if(reserve(g))drawGame()
     },chime)
   },
   hide:toggleCover,
@@ -768,9 +759,8 @@ const actions={
     mark.correct=!mark.correct
     if(g.stage==='reveal') {
       g.revealedAt=Date.now()
-      commit()
+      drawGame()
     } else {
-      persist()
       fillTools(false)
     }
   },
@@ -778,11 +768,10 @@ const actions={
     draft=g.marks[currentId()].guess
     delete g.marks[currentId()]
     if(g.stage==='round') {
-      persist()
       fillTools(false)
     } else {
       g.stage='round'
-      commit()
+      drawGame()
     }
   },
   reveal() {
@@ -790,7 +779,7 @@ const actions={
     return transfer('',()=>{
       g.stage='reveal'
       g.revealedAt=Date.now()
-      commit()
+      drawGame()
     },{quick:true})
   },
   poster() {
@@ -803,13 +792,13 @@ const actions={
     showPanel(panel)
   },
   advance() {
-    return transfer('',()=>{advance(g,halls);draft='';commit()},{quick:true,reverse:true})
+    return transfer('',()=>{advance(g,halls);draft='';drawGame()},{quick:true,reverse:true})
   },
   new() {
     $('dialog[open]')?.close()
     confirmAction('새 게임을 시작할까?','조 이름만 남고 점수와 진행 순서, 티켓 사용 기록이 초기화돼.','reset','초기화')
   },
-  reset() {g=newGame(g.teams,g.teams.length>3?1:2);draft='';commit()}
+  reset() {g=newGame(g.teams,g.teams.length>3?1:2);draft='';drawGame()}
 }
 // A second pointer click can land on a different control after a stage swap.
 let pointerClick=null
@@ -849,7 +838,6 @@ screen.addEventListener('input',e=>{
   if (e.target.hasAttribute('data-team')) {
     g.teams[+e.target.dataset.team]=e.target.value
     validateSetup()
-    localStorage.setItem(adminKey,JSON.stringify(g))
   }
 })
 screen.addEventListener('submit',event=>{
@@ -880,7 +868,7 @@ document.addEventListener('visibilitychange',resync)
 window.addEventListener('pageshow',resync)
 window.addEventListener('pagehide',event=>{
   document.body.classList.add('away')
-  if(event.persisted&&mode==='admin')lockAdmin()
+  if(event.persisted&&(mode==='admin'||mode==='lock'))lockAdmin()
 })
 screen.addEventListener('change',e=>{
   if(e.target.id!=='team-count'||mode!=='admin'||g.stage!=='setup')return
@@ -888,16 +876,9 @@ screen.addEventListener('change',e=>{
   if(![3,4,5,6].includes(count))return
   resizeTeams(g,count)
   chime()
-  commit()
+  drawGame()
   $('#team-count').focus({preventScroll:true})
 })
-window.addEventListener('storage',e=>{
-  if(e.key===adminKey&&mode==='admin'&&e.newValue) {
-    g=restoreGame(JSON.parse(e.newValue))
-    drawGame()
-  }
-})
-
 async function boot() {
   const response=await fetch(category.folder+'program.json')
   host=response.headers.get('X-Game-Host')
@@ -916,7 +897,7 @@ async function boot() {
     p={size,manual,hall,index,id:(params.get('game')||'manual').replace(/[^\w-]/g,'')}
     showTickets()
     if(!await requestTicket(screen,activeTicket(p)))return playerTickets(p)
-    const saved=read(seatKey(),sessionStorage)
+    const saved=readSeat()
     if(saved?.start||reduce.matches)chooseRole(index,saved?.role)
     else {
       screen.innerHTML=loading('자리 준비 중')
