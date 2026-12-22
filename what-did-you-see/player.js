@@ -241,7 +241,7 @@ export function openPlayer(trigger) {
   dialog.showModal()
   const from=glassPose(box)
   dialog.classList.add('lit')
-  video.src='./media/practice.mp4'
+  video.src='./media/practice.mp4?v=8'
   start()
   zoom=box.animate([
     {transform:from,opacity:0},

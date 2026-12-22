@@ -1,4 +1,4 @@
-import {friend,crew,icon} from './pixels.js'
+import {friend,crew,icon,iconPaths} from './pixels.js'
 
 const inks = {
   k:'#081431', w:'#fffde7', s:'#bfd4fa', b:'#3380ff', d:'#2447ba',
@@ -166,10 +166,12 @@ const emblems={
   moon:'M5 1H10V3H7V5H6V9H8V10H13V8H15V11H14V13H12V14H10V15H5V14H3V12H2V10H1V5H2V3H4V2H5ZM12 1H13V3H15V4H13V6H12V4H10V3H12Z',
   sun:'M7 0H9V3H7ZM7 13H9V16H7ZM0 7H3V9H0ZM13 7H16V9H13ZM2 2H4V4H2ZM12 2H14V4H12ZM2 12H4V14H2ZM12 12H14V14H12ZM6 4H10V5H11V6H12V10H11V11H10V12H6V11H5V10H4V6H5V5H6Z'
 }
+export const ticketCount=ticketStyles.length
 export function ticketInfo(i) {
   const [label,shape,base,light,shadow]=ticketStyles[i%ticketStyles.length]
-  const sign=shape==='star'?icon('star'):`<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="${emblems[shape]}"/></svg>`
-  return {name:label+' 티켓',sign,style:`--film:${base};--light:${light};--shade:${shadow}`}
+  const path=emblems[shape]??iconPaths[shape]
+  const sign=`<svg class="icon i-${shape}" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="${path}"/></svg>`
+  return {name:label+' 티켓',sign,shape,path,base,light,shadow,style:`--film:${base};--light:${light};--shade:${shadow}`}
 }
 export function ticketBadge(i,question,total) {
   const {name,style,sign}=ticketInfo(i)

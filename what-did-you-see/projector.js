@@ -1,4 +1,8 @@
-import {friend,icon} from './pixels.js'
+import {icon} from './pixels.js'
+import {ticketCount,ticketInfo} from './arcade.js'
+import {stops,zoomStart,zoomEnd,focusOffset,position,paperWidth,paperHeight,printStrip} from './reel-strip.js'
+
+const openAt=zoomStart+300
 
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const pct=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)))
@@ -19,20 +23,29 @@ export function readyProjector() {
 function flatMachine() {
   const canvas=document.createElement('div')
   canvas.className='flat-machine'
+  const strip=document.createElement('canvas')
+  strip.width=paperWidth
+  strip.height=paperHeight
+  printStrip(strip.getContext('2d'))
   canvas.innerHTML=`<strong>너 뭐 봤어?</strong>
-    <div class="flat-reels">${[0,1,2,3].map(i=>`<div><div>${Array.from({length:9},(_,j)=>friend((i+j)%4)).join('')}</div></div>`).join('')}</div>
+    <div class="flat-reels">${stops.map(()=>'<div></div>').join('')}</div>
     <i></i><b></b>`
-  const reels=[...canvas.querySelectorAll('.flat-reels>div>div')]
-  function draw(t) {
+  canvas.style.setProperty('--strip',`url("${strip.toDataURL()}")`)
+  canvas.style.setProperty('--rows',ticketCount)
+  const reels=[...canvas.querySelector('.flat-reels').children]
+  function draw(t,selected) {
     const unit=Math.min(innerWidth/8.44,innerHeight/7.37)
     const start=smooth(pct(t,0,480))
-    const zoom=smooth(pct(t,1880,2550)**2)
+    const progress=pct(t,zoomStart,zoomEnd)
+    const zoom=smooth(progress)
+    const offset=focusOffset(progress,innerWidth,innerHeight)
     const s=unit*mix(.7,1,start)*Math.pow(Math.max(innerWidth/4.41,innerHeight/1.29)/unit,zoom)
     canvas.style.fontSize=s+'px'
-    canvas.style.transform=`translate(-50%,-50%) rotate(${5*(1-start)}deg)`
+    canvas.style.transform=`translate(calc(-50% - ${offset*s}px),-50%) rotate(${5*(1-start)}deg)`
     reels.forEach((el,i)=>{
-      const u=pct(t,775+i*26,1430+i*112)
-      el.style.transform=`translateY(${(1-u)**2*-800}%)`
+      const pos=position(t,i,selected)
+      el.style.backgroundPositionY=100*pos/(ticketCount-1)+'%'
+      el.classList.toggle('locked',t>=stops[i])
     })
     return {x:innerWidth/2,y:innerHeight/2+1.49*s,slotWidth:2.85*s,angle:0,width:s*4.64,height:s*1.38}
   }
@@ -82,7 +95,7 @@ function carry(el,stage) {
 }
 
 function throughDisplay(screen,pose,t) {
-  const p=smooth(pct(t,1970,2280))
+  const p=smooth(pct(t,openAt,zoomEnd-50))
   const u=Math.min(1,Math.max(pose.width/innerWidth,pose.height/innerHeight))
   const scale=mix(u,1,.05)
   const edgeX=Math.max(0,(innerWidth-pose.width/scale)/2)
@@ -96,7 +109,9 @@ export async function feedFilm(el,screen,change,sound) {
   if(!el?.isConnected||motion.matches||document.hidden)return change()
   readyProjector()
   const machine=await projection
+  const selected=Number(el.dataset.val)
   const stage=document.createElement('div')
+  stage.style.setProperty('--match',ticketInfo(selected).base)
   stage.className='slot-scene'
   stage.innerHTML=`<div class="slot-backdrop"></div><button type="button" class="btn minor skip-spin">건너뛰기 ${icon('next')}</button>`
   const reader=machine?.valid()?machine:flatMachine()
@@ -110,7 +125,7 @@ export async function feedFilm(el,screen,change,sound) {
   const started=performance.now()
   const events=new AbortController()
   let raf,opened=false
-  const notes=[[703,'feed'],[1420,'bell1'],[1530,'bell2'],[1642,'bell3'],[1762,'bell4']]
+  const notes=[[703,'feed'],...stops.map((ms,i)=>[ms,'bell'+(i+1)])]
   try {
     await new Promise((resolve,reject)=>{
       const cancel=event=>{
@@ -123,13 +138,13 @@ export async function feedFilm(el,screen,change,sound) {
       motion.addEventListener('change',cancel,opts)
       function frame(now){
         const t=now-started
-        if(t>=2540||document.hidden||motion.matches){resolve();return}
+        if(t>=zoomEnd||document.hidden||motion.matches){resolve();return}
         try{
-          const pose=reader.draw(t)
+          const pose=reader.draw(t,selected)
           device.style.opacity=pct(t,0,260)
           fly(t,pose)
           while(notes.length&&t>=notes[0][0])sound(notes.shift()[1])
-          if(t>=1970){
+          if(t>=openAt){
             if(!opened) {
               opened=true
               change()

@@ -1003,9 +1003,13 @@ figure figcaption{font-family:var(--pixel);font-weight:700;line-height:1.44;left
   gap:.06em;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   border:.1em solid var(--night);box-shadow:0 0 0 .14em #ffb62d;background:var(--night)
 }
-.flat-reels>div{overflow:hidden;background:#ffedc0}
-.flat-reels>div>div{height:100%}
-.flat-reels .friend{display:block;width:80%;height:100%;margin:auto;animation:none}
+.flat-reels>div{
+  background:#fff2d4 var(--strip) center/100% calc(var(--rows)*100%) repeat-y;
+  box-shadow:inset 0 .12em .14em #6643204d,inset 0 -.12em .14em #60321554
+}
+.flat-reels>div.locked{
+  box-shadow:inset 0 .06em var(--match),inset 0 -.06em var(--match),inset 0 .1em .18em #60321542
+}
 .flat-machine>i{position:absolute;left:50%;top:calc(50% + 1.49em);transform:translate(-50%,-50%);width:3em;height:.25em;background:var(--night);box-shadow:0 0 0 .08em #ead7b8}
 .flat-machine>b{position:absolute;right:-.52em;top:24%;height:49%;width:.18em;background:#fff6d6}
 .flat-machine>b:before,.flat-machine>b:after{content:'';position:absolute;inset:-.45em -.3em auto;height:.8em;background:#ff633d;border-radius:50%}

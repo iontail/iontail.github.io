@@ -1,6 +1,8 @@
 import * as T from './lib/three.js'
 import {texture,studio,addPart,box,disc,panel,layer,batch} from './cabinet.js'
-import {paint,sprite} from './pixels.js'
+import {ticketCount,ticketInfo} from './arcade.js'
+import {iconPaths} from './pixels.js'
+import {stops,zoomStart,zoomEnd,focusOffset,position,paperWidth,paperHeight,printStrip} from './reel-strip.js'
 
 const tau=Math.PI*2
 const ramp=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)))
@@ -10,47 +12,9 @@ const radius=1.43
 const faceY=.14,front=1.37
 const slotY=-1.59
 
-function stripe() {
-  return texture(256,2048,(c,w,h)=>{
-    c.fillStyle='#fff2d0'
-    c.fillRect(0,0,w,h)
-    for(let i=0;i<8;i++) {
-      c.save()
-      c.translate(0,i*w)
-      c.fillStyle='#eadab3'
-      c.fillRect(0,0,w,4)
-      c.fillRect(0,w-3,w,3)
-      if(i<4) {
-        const array=sprite(i)
-        for(const [y,row] of array.entries()) for(const [x,cell] of row.entries()){
-          if(cell===' ')continue
-          c.fillStyle=paint(i,cell)
-          c.fillRect(x*13+24,y*13+37,13,13)
-        }
-      } else {
-        const signs=[
-          'M7 0H9V3H11V5H16V8H13V11H14V15H10V13H6V15H2V11H3V8H0V5H5V3H7Z',
-          'M1 3H3V1H7V3H9V1H13V3H15V9H13V11H11V13H9V15H7V13H5V11H3V9H1Z',
-          'M9 0H14V2H12V4H10V6H15V8H13V10H11V12H9V14H7V16H4V14H5V12H7V10H1V8H3V6H5V4H7V2H9Z',
-          'M3 0H13V2H15V8H13V10H10V12H6V8H9V6H11V4H5V6H1V2H3ZM6 13H10V16H6Z'
-        ]
-        c.translate(32,32)
-        c.scale(12,12)
-        const path=new Path2D(signs[i-4])
-        c.lineWidth=1.1
-        c.strokeStyle='#162441'
-        c.stroke(path)
-        c.fillStyle=['#ffc919','#ff5f59','#14ceac','#3075ec'][i-4]
-        c.fill(path)
-      }
-      c.restore()
-    }
-  })
-}
-
 // Bend a continuous printed strip around a horizontal shaft.
 function drum() {
-  const shape=new T.PlaneGeometry(1.107,tau*radius,1,128)
+  const shape=new T.PlaneGeometry(1.107,tau*radius,1,ticketCount*24)
   const v=shape.attributes.position
   for(let i=0;i<v.count;i++) {
     const phi=v.getY(i)/radius
@@ -92,6 +56,8 @@ export function makeMachine() {
   const gold=material(0xffb11c,.28,.28),chrome=material(0xedf6ff,.18,.86),ruby=material(0xff4026,.19,.15)
   const darkGold=material(0xa3550b,.21,.4),iron=material(0x47506a,.26,.62)
   const bulbA=new T.MeshBasicMaterial({color:0xffedb4}),bulbB=bulbA.clone()
+  const white=new T.Color(0xfffbd1)
+  const lamps=stops.map(()=>bulbA.clone())
   const light=new T.DirectionalLight(0xfffaf0,2.28)
   light.position.set(-4,7,6)
   const side=new T.DirectionalLight(0xbacfff,1.26)
@@ -129,7 +95,8 @@ export function makeMachine() {
     for(let i=0;i<17;i++){
       const x=(i-8)*.297,y=faceY+d*1.037
       disc(frame,darkGold,x,y,1.041,.086,.034,18)
-      disc(frame,(i%2===0)===(d===1)?bulbA:bulbB,x,y,1.061,.055,.022,16)
+      const lamp=i%4===0?(d===1?bulbA:bulbB):lamps[Math.floor(i/4)]
+      disc(frame,lamp,x,y,1.061,.055,.022,16)
     }
     for(let i=0;i<7;i++){
       const y=faceY+(i-3)*.313
@@ -138,8 +105,12 @@ export function makeMachine() {
     }
   }
   const roller=drum()
-  const strip=new T.MeshStandardMaterial({map:stripe(),metalness:.03,roughness:.36})
-  const reels=Array.from({length:4},(_,i)=>addPart(body,roller,strip,(i-1.5)*1.18,faceY,front-radius))
+  const map=texture(paperWidth,paperHeight,printStrip)
+  const reels=stops.map((_,i)=>{
+    const strip=new T.MeshStandardMaterial({map,metalness:.03,roughness:.46})
+    return addPart(body,roller,strip,(i-1.5)*1.18,faceY,front-radius)
+  })
+  const tints=Array.from({length:ticketCount},(_,i)=>new T.Color(ticketInfo(i).base))
   for(let i=-1;i<=1;i++){
     box(frame,dark,i*1.18,faceY,1.248,.085,1.672,.319,.037)
     box(frame,chrome,i*1.18,faceY,1.408,.047,1.58,.023,.011)
@@ -175,6 +146,18 @@ export function makeMachine() {
   addPart(lever,new T.SphereGeometry(.429,36,24),ruby,0,2.196,0)
   batch(frame)
 
+  const spark=texture(64,64,c=>{
+    c.scale(4,4)
+    const path=new Path2D(iconPaths.spark)
+    c.fillStyle='#ffb422'
+    c.fill(path)
+    c.translate(4,4)
+    c.scale(.5,.5)
+    c.fillStyle='#fff'
+    c.fill(path)
+  })
+  const glints=[[-1,1],[1,-1],[-1,-1],[1,1]].map(([x,y])=>
+    layer(body,spark,x*2.58,faceY+y*1.06,1.44,.62,.62))
 
   let width=0,height=0,scale,focal
   const point=new T.Vector3()
@@ -182,7 +165,7 @@ export function makeMachine() {
     point.set(x,y,z).applyMatrix4(body.matrixWorld).project(camera)
     return [(point.x+1)*width/2,(1-point.y)*height/2]
   }
-  function draw(t) {
+  function draw(t,selected=0) {
     if(width!==innerWidth||height!==innerHeight){
       width=innerWidth
       height=innerHeight
@@ -195,10 +178,11 @@ export function makeMachine() {
     }
     const settle=smooth(ramp(t,0,480))
     const headOn=smooth(ramp(t,940,1930))
-    const zoom=ramp(t,1880,2550)
-    const push=smooth(zoom*zoom)
+    const zoom=ramp(t,zoomStart,zoomEnd)
+    const push=smooth(zoom)
     const magnification=Math.max(width/4.41,height/1.297)/scale
     const fill=scale*Math.pow(magnification,push)
+    camera.position.x=focusOffset(zoom,width,height)
     camera.position.z=front+focal/fill
     camera.updateMatrixWorld()
     const bounce=t<395?0:Math.sin((t-395)*.023)*Math.exp((395-t)*.010)
@@ -207,19 +191,28 @@ export function makeMachine() {
     body.rotation.set(-.085*(1-headOn),(-.25-.145*(1-settle))*(1-headOn),(.073*(1-settle)+.019)*(1-headOn),'ZXY')
     const drop=smooth(ramp(t,650,920))-smooth(ramp(t,945,1300))
     lever.rotation.x=.08+drop*1.72
-    // Keep rotating toward more negative angles, then brake and settle on A through D.
+    const win=t-stops.at(-1)
+    const flash=Math.sin(Math.PI*ramp(win,0,440))
+    glints.forEach((glint,i)=>{
+      const p=ramp(win-72*Math.floor(i/2),0,330)
+      glint.visible=p>0&&p<1
+      glint.scale.setScalar(1.2*Math.sin(Math.PI*p))
+    })
+    const chase=Math.floor(t/104)%2
     reels.forEach((mesh,i)=>{
-      const u=ramp(t,775+i*26,1430+i*112)
-      const run=1-(1-u)*(1-u)
-      const bump=u>.78?Math.sin(Math.PI*(u-.78)/.22)*.055:0
-      const stop=Math.PI-(i+.5)*tau/8
-      mesh.rotation.x=stop+(1-run)*tau*(1+(i+1)/8)-bump
+      const locked=t-stops[i]
+      mesh.rotation.x=Math.PI-(position(t,i,selected)+.5)*tau/ticketCount
+      const hit=Math.sin(Math.PI*ramp(locked,0,176))
+      mesh.material.emissive.copy(tints[selected])
+      mesh.material.emissiveIntensity=.14*hit+.11*flash
+      if(locked>=0)lamps[i].color.copy(tints[selected]).lerp(white,.2+.65*flash)
+      else lamps[i].color.set(chase===i%2?0xfff6ca:0xf78c24)
     })
     light.position.x=-5+3*headOn
-    const lit=t>1715||Math.floor(t/107)%2===1
-    bulbA.color.set(lit?0xfff6ca:0xf78c24)
-    bulbB.color.set(!lit||t>1715?0xfff6c9:0xf78c24)
-    sensor.color.set(t<740?0x5bfcd7:0xffcb3d)
+    bulbA.color.set(win>=0||chase?0xfff6ca:0xf78c24)
+    bulbB.color.set(win>=0||!chase?0xfff6c9:0xf78c24)
+    if(win>=0)sensor.color.copy(tints[selected])
+    else sensor.color.set(t<740?0x5bfcd7:0xffcb3d)
     renderer.render(scene,camera)
     const [x1,y1]=project(-1.432,slotY,1.066)
     const [x2,y2]=project(1.432,slotY,1.066)

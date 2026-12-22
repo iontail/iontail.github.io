@@ -69,7 +69,7 @@ const eyeArt = [
   ['    ',' ## ','####','#  #'],
   [' ###',' ###',' ###',' ###']
 ]
-const iconPaths = {
+export const iconPaths = {
   pause:'M2 1H6V15H2ZM10 1H14V15H10Z',
   fit:'M1 5H5V1H7V7H1ZM9 1H11V5H15V7H9ZM1 9H7V15H5V11H1ZM9 9H15V11H11V15H9Z',
   play:'M3 1H5V2H7V3H9V4H11V5H13V6H15V10H13V11H11V12H9V13H7V14H5V15H3Z',
