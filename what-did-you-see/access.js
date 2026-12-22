@@ -46,3 +46,23 @@ function posterStore(folder,key) {
     }
   }
 }
+
+export async function verifyTicket(shape,pin) {
+  const response=await fetch('./movie-kit/ticket-locks.json',{cache:'no-store'})
+  if(!response.ok)throw Error('tickets')
+  const tickets=await response.json()
+  const {salt,check}=tickets[shape]
+  const bytes=new TextEncoder().encode(pin)
+  const iterations=600000
+  let result
+  if(crypto.subtle) {
+    const key=await crypto.subtle.importKey('raw',bytes,'PBKDF2',false,['deriveBits'])
+    const params={name:'PBKDF2',hash:'SHA-256',salt:decode(salt),iterations}
+    result=new Uint8Array(await crypto.subtle.deriveBits(params,key,256))
+  } else {
+    // Classroom phones can reach the local server over HTTP without Web Crypto.
+    const {derive}=await import('./lib/pbkdf2.js')
+    result=await derive(bytes,decode(salt),iterations)
+  }
+  return btoa(String.fromCharCode(...result))===check
+}

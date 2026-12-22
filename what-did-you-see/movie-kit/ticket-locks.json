@@ -1,0 +1,26 @@
+{
+  "star": {
+    "salt": "LEUKuznCX0Kuyg8WpBJXjw==",
+    "check": "98p+vyGDfEPdlInwpIk8nPFTqBCk6f7up+bwIhldXCk="
+  },
+  "heart": {
+    "salt": "DR2HKok19XX98pRJwfVpQA==",
+    "check": "uS2E0JFC461neWVFOVtN4Z9GuRd9YkzEaw4UncOiBe4="
+  },
+  "clover": {
+    "salt": "29zNAfhqI9OuqHQzjRekVw==",
+    "check": "2X/alu1pZgSNEe3BOxyW1kv47bgl2CLv+7Hqjhjbm58="
+  },
+  "bolt": {
+    "salt": "g+EofJV86uqt3IG6xiD/MA==",
+    "check": "aoaFI0IHAI7rWwkTASL3nvJ6gA+wCBfBPNjd8kZ2Ddw="
+  },
+  "moon": {
+    "salt": "PTwD/lfyWUsONb5rmFcLOg==",
+    "check": "T3ig1y5LVXVtcgFwUmwfYy3FDcP/0amvNqbUcwiTRRA="
+  },
+  "sun": {
+    "salt": "2CrJzmQqr7ythIKFavBt7Q==",
+    "check": "RQox4kXJeDW45vU4FPUqRZwOfUMQfF5N2G/NZ9FoB7M="
+  }
+}

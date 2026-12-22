@@ -1,4 +1,5 @@
 import {openAnswers} from './access.js'
+import {pinField,updatePin,requestTicket} from './ticket-lock.js'
 import {readyProjector,feedFilm} from './projector.js'
 import {roles,clockAt,accepts,programFor,validate,ladder,newGame,advance,standings,endPhase,resizeTeams,partner,activeTicket,ticketRounds,reserve,restoreGame} from './engine.js'
 import {icon,friend,crew,colors} from './pixels.js'
@@ -165,15 +166,18 @@ async function rip(el) {
 const homeKey=`<button type="button" class="btn player-home" data-act="home" aria-label="메인 화면으로" title="메인 화면으로">${badgeIcon('home')}</button>`
 const playerTop=(left,right)=>top(homeKey+left,right)
 function playerTickets(session) {
-  readyProjector()
-  mode='player'
   if (location.search) history.replaceState(null,'',location.pathname)
   const manualId=sessionStorage.getItem(key+'manual') || Date.now().toString(36)
   sessionStorage.setItem(key+'manual',manualId)
   p=session?{size:session.size,id:session.id,manual:session.manual}:{size:2,id:manualId,manual:true}
   halls=ticketRounds(deck,p.size)
+  showTickets()
+}
+function showTickets() {
+  readyProjector()
+  mode='player'
   view(playerTop('',logo)+stage(`${marqueeTitle('티켓 선택')}
-    <p>진행자가 알려 준 티켓을 골라 줘.</p>
+    <p>티켓을 고르고 비밀번호를 입력해.</p>
     ${ticketRack(deck)}`,'selection manual'),'night reel-room')
 }
 function seatKey() {
@@ -264,18 +268,7 @@ async function beginRound(button) {
 function confirmAction(title,copy,act,label,val='') {
   const dialog=document.createElement('dialog')
   dialog.innerHTML=`<h2>${title}</h2>${copy?`<p>${copy}</p>`:''}<div class="row">${small('cancel','돌아가기')}${btn(act,label,'blue',val)}</div>`
-  if(mode!=='player')return showPanel(dialog)
-  // The header remains interactive while the player confirms the next round.
-  const board=$('.discuss .stage')
-  board.inert=true
-  dialog.setAttribute('aria-label',title)
-  dialog.onclose=()=>{
-    dialog.remove()
-    board.inert=false
-    board.querySelector('.student-next')?.focus({preventScroll:true})
-  }
-  screen.append(dialog)
-  dialog.show()
+  showPanel(dialog)
 }
 function joinLink() {
   const url=new URL(location.pathname, location.origin)
@@ -328,10 +321,7 @@ function lockAdmin() {
   if (location.search!=='?admin') history.replaceState(null,'','?admin')
   const body=window.crypto?.subtle?`<form id="access" method="post" autocomplete="off">
     <label for="password">비밀번호 숫자 4자리</label>
-    <div class="pin">
-      <input id="password" type="password" inputmode="numeric" enterkeyhint="go" minlength="4" maxlength="4" pattern="[0-9]{4}" required autocomplete="off" spellcheck="false" aria-describedby="access-error">
-      <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
-    </div>
+    ${pinField('password','access-error')}
     <div id="access-error" role="alert"></div>
     <button type="submit" class="btn gold">입장하기 ${icon('next')}</button>
   </form>`:`<p class="restricted">진행자 노트북에서 로컬 주소로 열거나 HTTPS로 접속해 줘.</p>`
@@ -468,8 +458,8 @@ function hostReady() {
   preload(currentId()).catch(()=>{})
   const info=ticketInfo(activeTicket(g))
   const first=g.turn===0&&g.index===0
-  const cue=first?'QR을 찍고 A부터 D까지 한 자리씩 골라 줘.':g.index?
-    '각자 ‘다음 문제’를 눌러 줘. 자리는 그대로야.':`‘플레이어 입장’에서 ${info.name}을 골라 줘.`
+  const cue=first?'휴대폰으로 QR을 찍고 비밀번호를 입력한 뒤 자리를 골라 줘.':g.index?
+    '휴대폰에서 ‘다음 문제’를 누르고 새 티켓 비밀번호를 입력해.':`휴대폰에서 ${info.name}을 고르고 비밀번호를 입력해.`
   view(roundTop()+stage(`<div class="checkin ${first?'':'on-deck'}">
     <div style="${info.style}">${crew()}<h1><span>${info.sign} ${info.name}</span> ${g.index+1}번 문제</h1>
     <p>${cue}</p>
@@ -673,6 +663,7 @@ const actions={
       next.disabled=false
       next.innerHTML=ticketInfo(+val).name+' 확정'+icon('ticket')
     } else {
+      if(!await requestTicket(screen,+val))return
       p.hall=+val
       el.classList.add('chosen')
       await rip(el)
@@ -700,11 +691,9 @@ const actions={
   start(_,button) {return beginRound(button)},
   'finish-watch'() {skipPhase('watch')},
   'finish-talk'() {skipPhase('talk')},
-  'next-player'() {
-    confirmAction('다음 문제로 넘어가기','','next-seat','다음 문제')
-  },
-  'next-seat'() {
-    $('dialog[open]').close()
+  async 'next-player'() {
+    if(!halls[p.hall][p.index+1])return
+    if(!await requestTicket(screen,partner(p.hall),true))return
     return transfer('다음 문제 준비 중',()=>chooseRole(p.index+1,p.role),{quick:true})
   },
   cancel() {$('dialog[open]').close()},
@@ -815,7 +804,7 @@ const actions={
 let pointerClick=null
 screen.addEventListener('click',event=>{
   const control=event.target.closest('button')
-  if (!event.detail || !control) return
+  if (!event.detail || !control || control.closest('#ticket-lock')) return
   const {timeStamp:t,clientX:x,clientY:y}=event
   const prev=pointerClick
   if (control.dataset.act!=='cancel' && prev && t-prev.t<380 && Math.hypot(x-prev.x,y-prev.y)<14) {
@@ -831,7 +820,7 @@ screen.addEventListener('click',async event=>{
   if (busy||!button||button.disabled) return
   const {act,val}=button.dataset
   const time=performance.now()
-  if (lastAction===act && time-lastClick<320 && !['seat','pick'].includes(act)) return
+  if (lastAction===act && time-lastClick<320 && !['seat','pick','next-player'].includes(act)) return
   lastAction=act
   lastClick=time
   busy=true
@@ -844,13 +833,7 @@ screen.addEventListener('click',async event=>{
   } finally {busy=false}
 })
 screen.addEventListener('input',e=>{
-  if(e.target.id==='password') {
-    const input=e.target
-    input.value=input.value.replace(/\D/g,'').slice(0,4)
-    input.removeAttribute('aria-invalid')
-    $('#access-error').textContent=''
-    all('.pin i').forEach((cell,i)=>cell.classList.toggle('set',i<input.value.length))
-  }
+  if(e.target.matches('.pin input'))updatePin(e.target)
   if (e.target.id==='answer') draft=e.target.value
   if (e.target.hasAttribute('data-team')) {
     g.teams[+e.target.dataset.team]=e.target.value
@@ -918,8 +901,10 @@ async function boot() {
     const legacy=params.get('v')!=='2'&&size===2&&(params.has('size')||!params.has('ticket'))
     const hall=legacy?2*ticket:index?partner(ticket):ticket
     halls=ticketRounds(deck,size)
-    if(!halls[hall]?.[index])return playerTickets()
+    if(!Number.isInteger(ticket)||!Number.isInteger(index)||!halls[hall]?.[index])return playerTickets()
     p={size,manual,hall,index,id:(params.get('game')||'manual').replace(/[^\w-]/g,'')}
+    showTickets()
+    if(!await requestTicket(screen,activeTicket(p)))return playerTickets(p)
     const saved=read(seatKey(),sessionStorage)
     if(saved?.start||reduce.matches)chooseRole(index,saved?.role)
     else {
