@@ -5,10 +5,7 @@ function decode(value) {
   return bytes
 }
 
-export async function openAnswers(url,password) {
-  const response=await fetch(url,{cache:'no-store'})
-  if (!response.ok) throw Error('answers')
-  const {format,rounds,salt,iv,data}=await response.json()
+async function openBox({format,rounds,salt,iv,data},password) {
   if (format!=='film-v1'||rounds!==600000) throw Error('format')
   const crypto=window.crypto.subtle
   const bytes=new TextEncoder().encode(password.normalize('NFC'))
@@ -17,9 +14,26 @@ export async function openAnswers(url,password) {
     {name:'PBKDF2',hash:'SHA-256',salt:decode(salt),iterations:rounds},
     material,{name:'AES-GCM',length:256},false,['decrypt'])
   const clear=await crypto.decrypt({name:'AES-GCM',iv:decode(iv)},key,decode(data))
-  const {answers,posterKey}=JSON.parse(new TextDecoder().decode(clear))
-  const posterCipher=await crypto.importKey('raw',decode(posterKey),'AES-GCM',false,['decrypt'])
+  return new TextDecoder().decode(clear)
+}
+
+export async function openAnswers(url,password) {
+  const response=await fetch(url,{cache:'no-store'})
+  if (!response.ok) throw Error('answers')
+  const {answers,posterKey}=JSON.parse(await openBox(await response.json(),password))
+  const posterCipher=await crypto.subtle.importKey('raw',decode(posterKey),'AES-GCM',false,['decrypt'])
   return {answers,posters:posterStore(new URL('posters/',response.url),posterCipher)}
+}
+
+export async function readTicketPin(answers,shape) {
+  // Bind each card to the host's unlocked answer pack.
+  const response=await fetch('./movie-kit/ticket-cards.json',{cache:'no-store'})
+  if(!response.ok)throw Error('cards')
+  const cards=await response.json()
+  const pack=Object.keys(answers).sort().map(id=>[id,answers[id].answer,...answers[id].aliases])
+  const pin=await openBox(cards[shape],JSON.stringify([shape,...pack]))
+  if(!/^\d{4}$/.test(pin))throw Error('card')
+  return pin
 }
 
 function posterStore(folder,key) {

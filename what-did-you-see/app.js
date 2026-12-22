@@ -1,4 +1,5 @@
 import {openAnswers} from './access.js'
+import {ticketCards} from './ticket-cards.js'
 import {pinField,updatePin,requestTicket} from './ticket-lock.js'
 import {readyProjector,feedFilm} from './projector.js'
 import {roles,clockAt,accepts,programFor,validate,ladder,newGame,advance,standings,endPhase,resizeTeams,partner,activeTicket,ticketRounds,reserve,restoreGame} from './engine.js'
@@ -374,7 +375,7 @@ function drawGame() {
   renderers[g.stage]()
 }
 function adminTop() {
-  return top(back(),scoreButton()+(g.stage==='setup'?'':settingsButton()))
+  return top(back(),scoreButton()+settingsButton())
 }
 function roundTop() {
   const meta=`<div class="round-info"><span class="player-name" style="--tint:${colors[seat()]}">${friend(seat())}<b>${team()}</b></span>${ticketBadge(activeTicket(g),g.index+1,g.size)}</div>`
@@ -496,6 +497,7 @@ function hostRound() {
   posters.load(currentId())
   view(roundTop(),'night host')
   clock(g,(phase,first)=>{
+    if(!first)$('#ticket-cards[open]')?.close()
     screen.querySelector('.interlude,.showing')?.remove()
     if(phase==='intermission'){
       screen.insertAdjacentHTML('beforeend',pauseCard)
@@ -618,6 +620,8 @@ function showPanel(panel) {
   panel.showModal()
 }
 function manage() {
+  if(mode!=='admin')return
+  $('#ticket-cards[open]')?.close()
   const panel=document.createElement('dialog')
   const history=Object.entries(g.marks).filter(([id])=>id!==currentId())
   const previous=history.map(([id,mark])=>{
@@ -629,7 +633,9 @@ function manage() {
   const teams=order.map((i,j)=>`<span>${j+1}. ${html(g.teams[i])}</span>`).join(' ')
   const rows=standings(g).map(row=>`<div><b>${friend(row.seat)} ${html(row.name)}</b><span>${row.score}점 · 도전 ${row.total}</span></div>`).join('')
   panel.className='manager'
-  panel.innerHTML=`<h2>진행 관리</h2>${btn('lock',badgeIcon('lock')+'관리자 잠금','lock-key')}<p>${teams}</p><div class="records">${rows}</div>
+  panel.innerHTML=`<h2>진행 관리</h2>
+    <div class="manager-tools">${btn('cards',icon('ticket')+'티켓 비밀번호','gold')}${btn('lock',badgeIcon('lock')+'관리자 잠금','minor lock-key')}</div>
+    ${teams?`<p>${teams}</p>`:''}<div class="records">${rows}</div>
     ${g.hall!=null&&!$('#entry-url')?linkTools():''}
     ${previous?`<details><summary>이전 문제 판정 정정</summary><div class="records">${previous}</div></details>`:''}
     <div class="row">${small('new','새 게임')}${small('home','처음으로')}${btn('cancel','계속하기','blue')}</div>`
@@ -703,6 +709,11 @@ const actions={
   },
   scores:openScores,
   settings:manage,
+  cards() {
+    if(mode!=='admin'||!answers)return
+    $('.manager[open]')?.close()
+    showPanel(ticketCards(answers,small('settings',badgeIcon('back')+'진행 관리')+btn('cancel','닫기','gold')))
+  },
   review(id) {
     const row=g.marks[id]
     if (!row || id===currentId()) return
@@ -804,7 +815,7 @@ const actions={
 let pointerClick=null
 screen.addEventListener('click',event=>{
   const control=event.target.closest('button')
-  if (!event.detail || !control || control.closest('#ticket-lock')) return
+  if (!event.detail || !control || control.closest('#ticket-lock,.pin-card')) return
   const {timeStamp:t,clientX:x,clientY:y}=event
   const prev=pointerClick
   if (control.dataset.act!=='cancel' && prev && t-prev.t<380 && Math.hypot(x-prev.x,y-prev.y)<14) {

@@ -1,0 +1,44 @@
+{
+  "star": {
+    "format": "film-v1",
+    "rounds": 600000,
+    "salt": "aPEQSsRhsqGPiLYGlLtxFQ==",
+    "iv": "IBl2AbUj4WszpSJZ",
+    "data": "0k92bOXNvfa/PeA+JQzPdXvymmA="
+  },
+  "heart": {
+    "format": "film-v1",
+    "rounds": 600000,
+    "salt": "09udevbv5qGdvOA0NUljxA==",
+    "iv": "3TDVjkXB+ZZlxWie",
+    "data": "y1ExELqoJL2ymk/0bdVbEEv8i4Q="
+  },
+  "clover": {
+    "format": "film-v1",
+    "rounds": 600000,
+    "salt": "FhRhcIvtxcX3GIpnQm0PtQ==",
+    "iv": "DWV4rmbVrn6JVoLo",
+    "data": "w1WObQGCXUJtgvdjo6pWDnQAGVY="
+  },
+  "bolt": {
+    "format": "film-v1",
+    "rounds": 600000,
+    "salt": "ufLVaATL9opqML1D/ArXBA==",
+    "iv": "jCXQXUUP4xgBqLWy",
+    "data": "RLSIEXq6I+7pW2uSorVZ0FzHQjo="
+  },
+  "moon": {
+    "format": "film-v1",
+    "rounds": 600000,
+    "salt": "4cjlLhiCo1TiS0At0MB79w==",
+    "iv": "KZOPD9UBpbO2ZV+d",
+    "data": "ZVBWwLCOmE+FUtjfjHFvy1F1xf8="
+  },
+  "sun": {
+    "format": "film-v1",
+    "rounds": 600000,
+    "salt": "52E2De35ThpKlDn+1bQSqQ==",
+    "iv": "4lcKKlvPFTpQUl5Y",
+    "data": "NR141PdAwte8eSOI/zWvwvBecHY="
+  }
+}
