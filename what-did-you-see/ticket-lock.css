@@ -29,7 +29,6 @@
 #ticket-lock .ticket-print span{
   border-left:3px dashed #09163277;font-size:clamp(33px,3vw,45px)
 }
-#ticket-lock strong{display:block;font:700 clamp(19px,1.7vw,26px)/1.2 var(--pixel);margin-bottom:.5em}
 #ticket-lock label{display:block;color:#d5e3ff;font:700 clamp(16px,1.48vw,23px)/1.4 var(--pixel)}
 #ticket-lock .pin{
   font-size:clamp(17px,1.38vw,22px);gap:.74em;width:94%;max-width:16em;margin:1em auto 0
@@ -49,8 +48,6 @@
 #ticket-lock.compact h2{font-size:20px}
 #ticket-lock.compact .ticket-print span{font-size:28px}
 #ticket-lock.compact label{font-size:15px}
-#ticket-lock.compact strong{font-size:16px;margin-bottom:.28em}
-#ticket-lock.short strong{display:none}
 #ticket-lock.compact .pin{margin-top:10px;max-width:205px}
 #ticket-lock.compact #ticket-error{font-size:13px;margin:.7em auto .3em}
 #ticket-lock.compact .btn{font-size:15px;min-height:44px;padding-block:.48em .62em}

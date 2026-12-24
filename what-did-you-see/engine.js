@@ -28,16 +28,7 @@ export function programFor(pack) {
   return pack.sections.map(section=>section.questions)
 }
 
-export const partner=i=>i%2===0?i+1:i-1
-export const activeTicket=game=>game.size===2&&game.index===1?partner(game.hall):game.hall
-
 export const questionsPerTeam=2
-
-// A paired turn takes Q1 from the chosen ticket and Q2 from its partner.
-export function ticketRounds(deck,size) {
-  if(size===1)return deck
-  return deck.map(([first],i)=>[first,deck[partner(i)][1]])
-}
 
 export function canPick(game,halls,i) {
   return game.stage==='halls' && Number.isInteger(i) && !!halls[i] && !game.used.includes(i)
@@ -46,7 +37,6 @@ export function reserve(game,halls) {
   if(!canPick(game,halls,game.picked))return false
   game.hall=game.picked
   game.used.push(game.hall)
-  if(game.size===2)game.used.push(partner(game.hall))
   game.picked=null
   game.index=0
   game.stage='ready'
@@ -94,8 +84,8 @@ export function ladder(count) {
   return {top, bottom, rungs, routes, order}
 }
 
-export function newGame(teams = ['1조','2조','3조'], size = 2) {
-  return {id: Date.now().toString(36), stage: 'setup', size, teams, turn: 0, used: [], hall: null, index: 0, marks: {}, hidden: false}
+export function newGame(teams = ['1조','2조','3조']) {
+  return {id: Date.now().toString(36), stage: 'setup', teams, turn: 0, used: [], hall: null, index: 0, marks: {}, hidden: false}
 }
 
 export function standings(game) {
@@ -138,5 +128,4 @@ export function resizeTeams(game,count) {
     while(game.teams.includes(n+'조')) n++
     game.teams.push(removed.length?removed.shift():n+'조')
   }
-  game.size=count>3?1:2
 }

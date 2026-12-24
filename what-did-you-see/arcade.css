@@ -600,8 +600,6 @@ figure figcaption{font-family:var(--pixel);font-weight:700;line-height:1.44;left
 .shutter .dial,.expand{animation:zoom-in .38s steps(10)}
 #game .time-up .prompt,.time-up .stage>.prompt{color:var(--gold)}
 .student-steps .btn{min-width:10em}
-.discuss .student-steps .btn:not(:only-child){min-width:0;padding-inline:.85em}
-.discuss .student-steps .btn[data-act=paired-player]:not(:only-child){color:#e6efff;--fill:#20335c;--lit:#4a688f;--side:#101c38}
 @media(max-aspect-ratio:1/1){
   .solo{display:flex;flex-direction:column;gap:2.6vh;min-height:380px;padding:2.3vh 4vw max(2.9vh,env(safe-area-inset-bottom))}
   .one-photo{flex:1;width:100%}
@@ -964,6 +962,58 @@ figure figcaption{font-family:var(--pixel);font-weight:700;line-height:1.44;left
 .checkin.on-deck .crew{display:flex;--w:min(12vw,10.8vh);gap:clamp(15px,2vw,44px)}
 .checkin.on-deck p{max-width:26em;text-wrap:balance}
 .checkin.on-deck .btn.jumbo{margin-top:0}
+.checkin .pass{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(8px,1.5vh,18px)}
+.pass .link-tools,.pass .btn{margin:0}
+.pass .link-tools{gap:4px}
+.pass .link-tools .btn{font-size:clamp(15px,min(1.15vw,2.15vh),22px);padding:.62em 1em .78em}
+.entry-pin{
+  display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.5em .72em .62em;
+  background:#102653;clip-path:var(--cut);box-shadow:inset 0 4px #315087,inset 0 -5px #050f2b;
+  color:var(--paper);font:700 clamp(15px,min(1.43vw,2.5vh),26px)/1 var(--pixel);letter-spacing:-.04em
+}
+.entry-pin>span{display:flex;align-items:center;gap:.38em;white-space:nowrap}
+.entry-pin .icon{width:1.24em;height:1.24em}
+.entry-pin strong{font:inherit;font-size:2.04em;letter-spacing:.12em;margin-right:-.12em;color:var(--film);text-shadow:0 3px #020b23}
+.entry-pin .btn{font-size:14px;letter-spacing:-.04em;min-height:32px;padding:.55em .85em .75em}
+#game:has(dialog[open]) .entry-pin strong{visibility:hidden}
+@media (orientation:portrait),(max-width:760px){
+  .checkin:has(.pass) p{max-width:19em;text-wrap:balance}
+  .checkin .pass{gap:9px}
+  .entry-pin{font-size:clamp(15px,min(4.7vw,2.2vh),22px)}
+}
+@media (orientation:portrait) and (max-height:980px){
+  .room:has(.pass){padding-block:1.6vh 2.4vh}
+  .checkin:has(.pass){gap:2.2vh}
+  .checkin .qr svg{width:min(55vw,26vh)}
+}
+@media (max-height:760px) and (orientation:portrait){
+  .checkin:has(.pass) .crew{display:none}
+  .checkin:has(.pass)>div:first-child{gap:1.4vh}
+  .checkin .pass{gap:6px}
+  .pass .link-tools label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .checkin .qr svg{width:min(46vw,25vh)}
+  .pass .link-tools .btn{min-height:39px}
+  .entry-pin{padding-block:.4em .52em}
+}
+@media (orientation:landscape) and (max-width:760px){
+  .checkin:has(.pass){grid-template-columns:1fr 1fr;gap:3vw;width:90vw;max-width:none}
+  .checkin .pass{padding-inline:clamp(10px,2.45vw,18px)}
+  .checkin .entry-pin{font-size:clamp(12px,2.45vw,16px)}
+  .checkin:has(.pass) p{font-size:clamp(12px,2.2vw,16px)}
+}
+@media (orientation:landscape) and (max-height:580px){
+  .checkin .pass{gap:7px;padding-block:18px 21px}
+  .pass .link-tools label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .pass .link-tools .btn,.pass .link-tools input{font-size:14px;min-height:36px}
+  .checkin .qr svg{width:min(34vh,43vw)}
+  .entry-pin{font-size:14px;padding-block:.42em .57em}
+}
+@media (orientation:landscape) and (max-height:350px){
+  .checkin .pass{gap:4px;padding-block:17px 19px}
+  .checkin .qr svg{width:30vh}
+  .entry-pin{padding-block:.35em .46em}
+}
+
 
 
 /* Feed the torn ticket to the second cabinet, then move through its display. */

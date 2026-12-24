@@ -16,7 +16,7 @@ export function updatePin(input) {
   input.parentElement.querySelectorAll('i').forEach((cell,i)=>cell.classList.toggle('set',i<input.value.length))
 }
 
-export function requestTicket(screen,index,next=false) {
+export function requestTicket(screen,index) {
   const ticket=ticketInfo(index)
   const panel=document.createElement('dialog')
   panel.id='ticket-lock'
@@ -27,13 +27,12 @@ export function requestTicket(screen,index,next=false) {
       <h2 id="ticket-title">${ticket.sign} ${ticket.name}</h2>
       <span>${badgeIcon('lock')}</span>
     </div>
-    ${next?'<strong>다음 문제로 넘어가기</strong>':''}
     <label for="ticket-password">비밀번호 숫자 4자리</label>
     ${pinField('ticket-password','ticket-error')}
     <div id="ticket-error" role="alert"></div>
     <div class="ticket-actions">
       <button type="button" class="btn minor">돌아가기</button>
-      <button type="submit" class="btn gold">${next?'다음 문제':'입장하기'} ${icon('next')}</button>
+      <button type="submit" class="btn gold">입장하기 ${icon('next')}</button>
     </div>
   </form>`
   const form=panel.querySelector('form')
