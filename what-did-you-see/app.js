@@ -66,15 +66,15 @@ function loadClue(id, role) {
 function preload(id,list=roles) {
   return Promise.all(list.map(role=>loadClue(id,role)))
 }
-function pictures(id,list=roles,kind='photos',covered=false) {
-  return `<div class="${kind}">${list.map(role=>{
-    const clue=pack.questions[id].clues[role]
-    const i=roles.indexOf(role)
-    const content=covered
-      ?`<div class="blind" role="img" aria-label="${role} 사진 가림"><span>${friend(i)}<b>?</b></span></div>`
-      :`<img src="${category.folder+clue.src}" alt="${html(clue.alt)}" decoding="sync">`
-    return `<figure style="--tint:${colors[i]}"><figcaption>${role}</figcaption>${content}</figure>`
-  }).join('')}</div>`
+function clueImage(id,role) {
+  const clue=pack.questions[id].clues[role]
+  return `<img src="${category.folder+clue.src}" alt="${html(clue.alt)}" decoding="sync">`
+}
+function photoFrame(role,content) {
+  return `<figure style="--tint:${colors[roles.indexOf(role)]}"><figcaption>${role}</figcaption>${content}</figure>`
+}
+function pictures(id,list,kind) {
+  return `<div class="${kind}">${list.map(role=>photoFrame(role,clueImage(id,role))).join('')}</div>`
 }
 function clock(record,onChange) {
   let phase, renderDial, lastDial, lastBeat, ended=false
@@ -481,9 +481,6 @@ function hostReady() {
   if(first)showEntryPin()
 }
 
-function coverKey() {
-  return btn('hide',icon(g.hidden?'show':'hide')+(g.hidden?'사진 다시 보기':'사진 가리기'),'cover-key')
-}
 function judgePanel() {
   const mark=g.marks[currentId()]
   if(mark) {
@@ -503,7 +500,23 @@ function fillTools(watching) {
     `<div class="step-row">${canSkip?early(watching):''}</div>`
 }
 function hostPhotos() {
-  return pictures(currentId(),roles,'photos',g.hidden)
+  return `<div class="photos">${roles.map(role=>photoFrame(role,
+    `<button type="button" class="photo-toggle" data-act="photo" data-val="${role}" aria-label="${role} 사진 표시"></button>`
+  )).join('')}</div>`
+}
+function syncPhotos() {
+  const visible=g.visiblePhotos
+  for(const button of all('.photo-toggle')){
+    const role=button.dataset.val
+    const shown=visible.has(role)
+    if(button.getAttribute('aria-pressed')===String(shown))continue
+    button.setAttribute('aria-pressed',shown)
+    button.title=role+(shown?' 사진 가리기':' 사진 보기')
+    button.innerHTML=shown?clueImage(currentId(),role):
+      `<span class="blind" aria-hidden="true"><span>${friend(roles.indexOf(role))}<b>?</b></span></span>`
+  }
+  $('.showing').classList.toggle('concealed',!visible.size)
+  $('.cover-key').innerHTML=visible.size?icon('hide')+'사진 모두 가리기':icon('show')+'사진 모두 보기'
 }
 function hostRound() {
   posters.load(currentId())
@@ -516,19 +529,14 @@ function hostRound() {
       return
     }
     const watching=phase==='watch'
-    screen.insertAdjacentHTML('beforeend',`<section class="showing ${g.hidden?'concealed':''} ${watching?'':'debate'}">
+    screen.insertAdjacentHTML('beforeend',`<section class="showing ${watching?'':'debate'}">
       <div class="wall">${hostPhotos()}</div>
       <div class="control">${dial()}<div class="phase-tools"></div>
-      <div class="cover-switch">${coverKey()}</div></div></section>`)
+      <div class="cover-switch">${btn('hide','','cover-key')}</div></div></section>`)
     if (!watching&&!first) $('.showing').classList.add('talk-entry')
+    syncPhotos()
     fillTools(watching)
   })
-}
-function toggleCover() {
-  g.hidden=!g.hidden
-  $('.showing').classList.toggle('concealed',g.hidden)
-  $('.wall').innerHTML=hostPhotos()
-  $('.cover-switch').innerHTML=coverKey()
 }
 function markAnswer(text) {
   if(g.stage!=='round'||clockAt(g.start).phase!=='talk'||g.marks[currentId()])return
@@ -766,7 +774,16 @@ const actions={
       if(reserve(g,deck))drawGame()
     },chime)
   },
-  hide:toggleCover,
+  photo(role) {
+    const visible=g.visiblePhotos
+    if(visible.has(role))visible.delete(role)
+    else visible.add(role)
+    syncPhotos()
+  },
+  hide() {
+    g.visiblePhotos=new Set(g.visiblePhotos.size?[]:roles)
+    syncPhotos()
+  },
   flip() {
     const mark=g.marks[currentId()]
     mark.correct=!mark.correct
@@ -820,12 +837,14 @@ screen.addEventListener('click',event=>{
   if (!event.detail || !control || control.closest('#ticket-lock,.pin-card')) return
   const {timeStamp:t,clientX:x,clientY:y}=event
   const prev=pointerClick
-  if (control.dataset.act!=='cancel' && prev && t-prev.t<380 && Math.hypot(x-prev.x,y-prev.y)<14) {
+  const act=control.dataset.act
+  const repeatedToggle=prev?.act===act&&(act==='photo'||act==='hide')
+  if (act!=='cancel' && !repeatedToggle && prev && t-prev.t<380 && Math.hypot(x-prev.x,y-prev.y)<14) {
     event.preventDefault()
     event.stopImmediatePropagation()
     return
   }
-  pointerClick={x,y,t}
+  pointerClick={x,y,t,act}
 },true)
 let lastAction='', lastClick=0
 screen.addEventListener('click',async event=>{
@@ -833,7 +852,7 @@ screen.addEventListener('click',async event=>{
   if (busy||!button||button.disabled) return
   const {act,val}=button.dataset
   const time=performance.now()
-  if (lastAction===act && time-lastClick<320 && !['seat','pick','next-player'].includes(act)) return
+  if (lastAction===act && time-lastClick<320 && !['seat','pick','next-player','photo','hide'].includes(act)) return
   lastAction=act
   lastClick=time
   busy=true

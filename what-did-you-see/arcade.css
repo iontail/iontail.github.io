@@ -855,6 +855,13 @@ figure figcaption{font-family:var(--pixel);font-weight:700;line-height:1.44;left
 
 
 /* Every shutter is clipped to one photo frame. */
+.photos figcaption{pointer-events:none}
+.photo-toggle{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.photo-toggle:focus-visible{outline:4px solid var(--tint);outline-offset:0}
+@media(hover:hover){
+  .photo-toggle:hover{outline:3px solid var(--tint);outline-offset:0}
+  .photo-toggle:hover .blind span{transform:translateY(-3px)}
+}
 .blind{
   position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;
   background:radial-gradient(#7193ff27 1px,transparent 1.5px) center/8px 8px,#061432;

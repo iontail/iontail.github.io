@@ -85,7 +85,7 @@ export function ladder(count) {
 }
 
 export function newGame(teams = ['1조','2조','3조']) {
-  return {id: Date.now().toString(36), stage: 'setup', teams, turn: 0, used: [], hall: null, index: 0, marks: {}, hidden: false}
+  return {id: Date.now().toString(36), stage: 'setup', teams, turn: 0, used: [], hall: null, index: 0, marks: {}, visiblePhotos: new Set()}
 }
 
 export function standings(game) {
@@ -101,7 +101,7 @@ export function standings(game) {
 export function advance(game, halls) {
   if (game.stage !== 'reveal' || !game.marks[halls[game.hall][game.index]]) return
   game.start = null
-  game.hidden = false
+  game.visiblePhotos.clear()
   game.revealedAt = null
   if (++game.index < halls[game.hall].length) {
     game.stage = 'ready'
