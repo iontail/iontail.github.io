@@ -180,13 +180,13 @@ function showTickets() {
     ${ticketRack(halls)}`,'selection manual'),'night reel-room')
 }
 function seatKey() {
-  return `${key}seat.${p.id}.v4.${p.size}.${p.hall}.${p.index}`
+  return `${key}seat.${p.id}.v${pack.version}.${p.size}.${p.hall}.${p.index}`
 }
 const readSeat=()=>JSON.parse(sessionStorage.getItem(seatKey())||'null')
 const playerId=()=>halls[p.hall][p.index]
 const badge=()=>ticketBadge(activeTicket(p),p.index+1,halls[p.hall].length)
 function ticketParams(game) {
-  const data=new URLSearchParams({ticket:activeTicket(game)+1,q:game.index+1,size:game.size,game:game.id,v:4})
+  const data=new URLSearchParams({ticket:activeTicket(game)+1,q:game.index+1,size:game.size,game:game.id,v:pack.version})
   if(game.manual)data.set('manual','1')
   return data
 }
@@ -891,7 +891,7 @@ screen.addEventListener('change',e=>{
   $('#team-count').focus({preventScroll:true})
 })
 async function boot() {
-  const response=await fetch(category.folder+'program.json?v=4',{cache:'no-store'})
+  const response=await fetch(category.folder+'program.json?v=5',{cache:'no-store'})
   host=response.headers.get('X-Game-Host')
   pack=await response.json()
   deck=programFor(pack)
@@ -901,7 +901,7 @@ async function boot() {
     const ticket=Number(params.get('ticket')??params.get('film')??params.get('hall'))-1
     const index=Number(params.get('q')||1)-1
     const size=params.get('size')==='2'||(manual&&params.get('v')==='2'&&index===1)?2:1
-    const legacy=size===2&&!['2','3','4'].includes(params.get('v'))
+    const legacy=size===2&&Number(params.get('v'))<2
     const hall=legacy?2*ticket:size===2&&index===1?partner(ticket):ticket
     halls=ticketRounds(deck,size)
     if(!Number.isInteger(ticket)||!Number.isInteger(index)||!halls[hall]?.[index])return playerTickets()

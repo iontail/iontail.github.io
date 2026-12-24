@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "category": {
     "id": "movie",
     "label": "영화"
@@ -9,48 +9,48 @@
       "id": "star",
       "label": "별 티켓",
       "questions": [
-        "m01",
-        "m08"
+        "m07",
+        "m06"
       ]
     },
     {
       "id": "heart",
       "label": "하트 티켓",
       "questions": [
-        "m12",
-        "m07"
+        "m09",
+        "m13"
       ]
     },
     {
       "id": "clover",
       "label": "클로버 티켓",
       "questions": [
-        "m03",
-        "m15"
+        "m14",
+        "m10"
       ]
     },
     {
       "id": "bolt",
       "label": "번개 티켓",
       "questions": [
-        "m09",
-        "m10"
+        "m08",
+        "m11"
       ]
     },
     {
       "id": "moon",
       "label": "달 티켓",
       "questions": [
-        "m13",
-        "m14"
+        "m05",
+        "m01"
       ]
     },
     {
       "id": "sun",
       "label": "해 티켓",
       "questions": [
-        "m06",
-        "m11"
+        "m12",
+        "m03"
       ]
     }
   ],
@@ -92,6 +92,26 @@
         "D": {
           "src": "images/m03/D-2.jpg",
           "alt": "주황색 빗자루로 바닥을 쓰는 모습"
+        }
+      }
+    },
+    "m05": {
+      "clues": {
+        "A": {
+          "src": "images/m05/A.jpg",
+          "alt": "보호 안경을 이마에 올린 사람"
+        },
+        "B": {
+          "src": "images/m05/B.jpg",
+          "alt": "나무에 달린 초록 바나나"
+        },
+        "C": {
+          "src": "images/m05/C.jpg",
+          "alt": "멜빵바지를 입은 두 사람"
+        },
+        "D": {
+          "src": "images/m05/D.jpg",
+          "alt": "뾰족한 모자와 큰 신발을 착용한 무대 위 네 사람"
         }
       }
     },
@@ -272,26 +292,6 @@
         "D": {
           "src": "images/m14/D.webp",
           "alt": "풀밭에 모여 있는 토끼들"
-        }
-      }
-    },
-    "m15": {
-      "clues": {
-        "A": {
-          "src": "images/m15/A.jpg",
-          "alt": "돼지 곁에 앉은 남자"
-        },
-        "B": {
-          "src": "images/m15/B.jpg",
-          "alt": "모자를 쓴 카우보이 두 명"
-        },
-        "C": {
-          "src": "images/m15/C.jpg",
-          "alt": "우주복을 입은 우주 비행사"
-        },
-        "D": {
-          "src": "images/m15/D.png",
-          "alt": "입을 크게 벌린 티라노사우루스"
         }
       }
     }
