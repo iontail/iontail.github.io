@@ -2,7 +2,7 @@ import {openAnswers} from './access.js'
 import {ticketCards} from './ticket-cards.js'
 import {pinField,updatePin,requestTicket} from './ticket-lock.js'
 import {readyProjector,feedFilm} from './projector.js'
-import {roles,clockAt,accepts,programFor,validate,ladder,newGame,advance,standings,endPhase,resizeTeams,partner,activeTicket,ticketRounds,quota,canPick,reserve} from './engine.js'
+import {roles,clockAt,accepts,programFor,validate,ladder,newGame,advance,standings,endPhase,resizeTeams,partner,activeTicket,ticketRounds,questionsPerTeam,canPick,reserve} from './engine.js'
 import {icon,friend,crew,colors} from './pixels.js'
 import {badgeIcon,ticketInfo,ticketBadge,ticketRack,marqueeTitle,masthead,loading,transfer} from './arcade.js'
 import {dial,mountDial,jolt} from './stopwatch.js'
@@ -180,13 +180,13 @@ function showTickets() {
     ${ticketRack(halls)}`,'selection manual'),'night reel-room')
 }
 function seatKey() {
-  return `${key}seat.${p.id}.v3.${p.size}.${p.hall}.${p.index}`
+  return `${key}seat.${p.id}.v4.${p.size}.${p.hall}.${p.index}`
 }
 const readSeat=()=>JSON.parse(sessionStorage.getItem(seatKey())||'null')
 const playerId=()=>halls[p.hall][p.index]
-const badge=()=>ticketBadge(activeTicket(p),p.index+1,p.manual&&p.index<2?0:halls[p.hall].length)
+const badge=()=>ticketBadge(activeTicket(p),p.index+1,halls[p.hall].length)
 function ticketParams(game) {
-  const data=new URLSearchParams({ticket:activeTicket(game)+1,q:game.index+1,size:game.size,game:game.id,v:3})
+  const data=new URLSearchParams({ticket:activeTicket(game)+1,q:game.index+1,size:game.size,game:game.id,v:4})
   if(game.manual)data.set('manual','1')
   return data
 }
@@ -214,15 +214,11 @@ function playerReady() {
     ${btn('start',icon('play')+'단서 보기','gold jumbo')}`,'ready'),'night')
 }
 function playerSteps() {
-  const switchTicket=p.index===1&&(p.manual||p.size===2)
-  const partnerButton=switchTicket
-    ?btn('paired-player',ticketInfo(partner(p.hall)).name+'으로'+icon('next'),'student-next')
-    :''
-  if(switchTicket&&!p.manual)return partnerButton
-  const next=p.index+1<halls[p.hall].length
-    ?btn('next-player','다음 문제'+icon('next'),'student-next')
-    :btn('home','메인으로'+icon('next'),'student-next')
-  return next+partnerButton
+  if(!halls[p.hall][p.index+1])return btn('home','메인으로'+icon('next'),'student-next')
+  const next=btn('next-player','다음 문제'+icon('next'),'student-next')
+  if(!p.manual&&p.size===1)return next
+  const paired=btn('paired-player',ticketInfo(partner(p.hall)).name+'으로'+icon('next'),'student-next')
+  return p.manual?next+paired:paired
 }
 function playerRound() {
   const id=playerId(),seat=roles.indexOf(p.role)
@@ -354,7 +350,7 @@ async function unlockAdmin(form) {
         localStorage.removeItem(key+'control')
         g=newGame()
       }
-      answers=result.answers
+      answers=Object.fromEntries(deck.flat().map(id=>[id,result.answers[id]]))
       readPin=result.readPin
       posters=result.posters
       mode='admin'
@@ -389,16 +385,14 @@ function roundTop() {
 function setup() {
   const count=g.teams.length
   const options=[3,4,5,6]
-  const limits=g.teams.map((_,i)=>quota(halls,i))
   if(count<3) options.unshift(count)
   view(adminTop()+stage(`<div class="register">
     <div class="register-title">${masthead()}${marqueeTitle('조 등록')}</div>
     <div class="roll">
       <div class="count-line"><label for="team-count">참가 조 수</label>
         <div class="count-key"><select id="team-count" aria-label="참가 조 수">${options.map(n=>`<option value="${n}" ${count===n?'selected':''}>${n}조</option>`).join('')}</select>${icon('next')}</div>
-        ${limits.at(-1)!==limits[0]?'<span class="rank-rule">정답률로 순위 결정</span>':''}
       </div>
-      <div class="team-inputs">${g.teams.map((name,i)=>`<div style="--tint:${colors[i]}">${friend(i)}<input value="${html(name)}" maxlength="12" aria-label="${i+1}번째 조 이름" data-team="${i}" aria-describedby="quota-${i}" autocomplete="off"><span class="team-quota" id="quota-${i}" data-limit="${limits[i]}">${limits[i]}문제</span><button data-act="remove" data-val="${i}" aria-label="${i+1}번째 조 삭제" ${count===1?'disabled':''}>${icon('close')}</button></div>`).join('')}</div>
+      <div class="team-inputs">${g.teams.map((name,i)=>`<div style="--tint:${colors[i]}">${friend(i)}<input value="${html(name)}" maxlength="12" aria-label="${i+1}번째 조 이름" data-team="${i}" aria-describedby="quota-${i}" autocomplete="off"><span class="team-quota" id="quota-${i}">${questionsPerTeam}문제</span><button data-act="remove" data-val="${i}" aria-label="${i+1}번째 조 삭제" ${count===1?'disabled':''}>${icon('close')}</button></div>`).join('')}</div>
       <div class="row">${small('add',icon('add')+'조 추가')}${btn('draw','사다리타기'+icon('next'),'gold')}</div>
       <p id="warn" role="status"></p>
     </div></div>`,'setup'),'night setup-room')
@@ -449,15 +443,15 @@ function drawLadder() {
   frame()
 }
 function pickCue(){
-  if(g.size===1)return `${quota(halls,seat())}문제 티켓을 골라 줘.`
-  if(g.picked==null)return '첫 티켓에서 2문제, 짝 티켓에서 1문제를 풀어.'
-  return `3번 문제는 ${ticketInfo(partner(g.picked)).name}으로 이어져.`
+  if(g.size===1)return '티켓 한 장을 골라 줘.'
+  if(g.picked==null)return '첫 티켓을 고르면 짝 티켓이 자동으로 정해져.'
+  return `2번 문제는 ${ticketInfo(partner(g.picked)).name}으로 이어져.`
 }
 function ticketChoice() {
   readyProjector()
   const label=g.picked==null?'티켓 확정':ticketInfo(g.picked).name+' 확정'
   view(adminTop()+stage(`<h1>${friend(seat())}<span>${team()} 차례!</span></h1>
-    <p class="ticket-cue">${pickCue()}</p>${ticketRack(halls,g.used,g.picked,i=>canPick(g,halls,i))}
+    <p class="ticket-cue">${pickCue()}</p>${ticketRack(halls,g.used,g.picked)}
     ${btn('confirm-hall',label+icon('ticket'),'gold')}`,'selection'),'night reel-room')
   $('[data-act="confirm-hall"]').disabled=g.picked==null
 }
@@ -538,7 +532,7 @@ function showAnswer() {
   const id=currentId()
   const title=answers[id].answer
   const correct=g.marks[id].correct
-  const table=standings(g,halls)
+  const table=standings(g)
   const next=g.index+1<halls[g.hall].length?'다음 문제':(g.turn+1<g.teams.length?'다음 조':'최종 순위')
   const animate=Date.now()-g.revealedAt<1000&&!reduce.matches
   const board=table.sort((a,b)=>a.seat-b.seat).map(({seat:i,name,score})=>`<span class="${i===seat()?'active':''}">${friend(i)}${html(name)} <b>${score-(i===seat()&&correct&&animate?1:0)}</b>점</span>`).join('')
@@ -591,14 +585,14 @@ function showAnswer() {
   }
 }
 function ending() {
-  const table=standings(g,halls)
+  const table=standings(g)
   const winners=table.filter(row=>row.rank===1)
   const names=winners.map(row=>row.name).join(' · ')
   const title=names.length>24?`${winners.length}개 조 공동 우승!`:html(names)
   const caption=names.length>24?'최종 순위':(winners.length>1?'공동 우승':'우승')
-  const rows=table.map(({name,seat,rank,score,limit,rate},i)=>`<li class="${rank===1?'winner':''}" style="--row:${i}"><b>${table.filter(t=>t.rank===rank).length>1?'공동 ':''}${rank}위</b>
-    ${friend(seat)}<span>${html(name)}</span><span class="result-rate"><small>${score} / ${limit}문제</small> ${Math.round(rate*100)}%</span></li>`).join('')
-  view(adminTop()+stage(`<div class="final-title">${icon('crown')}<p>정답률 기준 · ${caption}</p>
+  const rows=table.map(({name,seat,rank,score,limit},i)=>`<li class="${rank===1?'winner':''}" style="--row:${i}"><b>${table.filter(t=>t.rank===rank).length>1?'공동 ':''}${rank}위</b>
+    ${friend(seat)}<span>${html(name)}</span><span class="result-rate"><small>${Math.round(score/limit*100)}%</small> ${score}점</span></li>`).join('')
+  view(adminTop()+stage(`<div class="final-title">${icon('crown')}<p>${caption}</p>
     <h1>${title}</h1></div>
     <ol class="credits${nameWidth()}">${rows}</ol>${crew('cheer')}
     ${btn('new','새 게임','gold')}`,'ending'),'night')
@@ -607,7 +601,7 @@ function openScores() {
   const panel=document.createElement('dialog')
   panel.className='scoreboard'
   panel.setAttribute('aria-labelledby','board-title')
-  const rows=standings(g,halls).sort((a,b)=>a.seat-b.seat)
+  const rows=standings(g).sort((a,b)=>a.seat-b.seat)
   panel.innerHTML=`<header><i></i><h2 id="board-title">${badgeIcon('cup')}현재 점수</h2>
     ${btn('cancel',icon('close')+'닫기','minor')}</header>
     <div class="score-grid count-${rows.length}${nameWidth()}">${rows.map(({name,seat:i,total,score,limit,rank})=>`<section class="standing ${score>0&&rank===1?'leader':''}" style="--tint:${colors[i]};--i:${i}">
@@ -634,7 +628,7 @@ function manage() {
   }).join('')
   const order=g.draw?.order||[]
   const teams=order.map((i,j)=>`<span>${j+1}. ${html(g.teams[i])}</span>`).join(' ')
-  const rows=standings(g,halls).map(row=>`<div><b>${friend(row.seat)} ${html(row.name)}</b><span>${row.score}점 · 도전 ${row.total} / ${row.limit}</span></div>`).join('')
+  const rows=standings(g).map(row=>`<div><b>${friend(row.seat)} ${html(row.name)}</b><span>${row.score}점 · 도전 ${row.total} / ${row.limit}</span></div>`).join('')
   panel.className='manager'
   panel.innerHTML=`<h2>진행 관리</h2>
     <div class="manager-tools">${btn('cards',icon('ticket')+'티켓 비밀번호','gold')}${btn('lock',badgeIcon('lock')+'관리자 잠금','minor lock-key')}</div>
@@ -700,15 +694,15 @@ const actions={
   'finish-watch'() {skipPhase('watch')},
   'finish-talk'() {skipPhase('talk')},
   'next-player'() {
-    if(!halls[p.hall][p.index+1]||(p.size===2&&p.index===1))return
+    if(p.index!==0||p.size===2)return
     return transfer('다음 문제 준비 중',()=>chooseRole(p.index+1,p.role),{quick:true})
   },
   async 'paired-player'() {
-    if(p.index!==1||(!p.manual&&p.size!==2))return
+    if(p.index!==0||(!p.manual&&p.size!==2))return
     if(!await requestTicket(screen,partner(p.hall),true))return
     p.size=2
     halls=ticketRounds(deck,p.size)
-    return transfer('다음 문제 준비 중',()=>chooseRole(2,p.role),{quick:true})
+    return transfer('다음 문제 준비 중',()=>chooseRole(1,p.role),{quick:true})
   },
   cancel() {$('dialog[open]').close()},
   lock() {
@@ -897,7 +891,7 @@ screen.addEventListener('change',e=>{
   $('#team-count').focus({preventScroll:true})
 })
 async function boot() {
-  const response=await fetch(category.folder+'program.json?v=3',{cache:'no-store'})
+  const response=await fetch(category.folder+'program.json?v=4',{cache:'no-store'})
   host=response.headers.get('X-Game-Host')
   pack=await response.json()
   deck=programFor(pack)
@@ -905,12 +899,10 @@ async function boot() {
   else if(params.has('ticket')||params.has('film')||params.has('hall')) {
     const manual=params.get('manual')==='1'||params.get('size')==='0'
     const ticket=Number(params.get('ticket')??params.get('film')??params.get('hall'))-1
-    const q=Number(params.get('q')||1)-1
-    const size=params.get('size')==='2'||(manual&&params.get('v')==='2'&&q===1)?2:1
-    const old=params.get('v')!=='3'&&size===2
-    const index=old&&q===1?2:q
-    const legacy=old&&params.get('v')!=='2'
-    const hall=legacy?2*ticket:size===2&&index===2?partner(ticket):ticket
+    const index=Number(params.get('q')||1)-1
+    const size=params.get('size')==='2'||(manual&&params.get('v')==='2'&&index===1)?2:1
+    const legacy=size===2&&!['2','3','4'].includes(params.get('v'))
+    const hall=legacy?2*ticket:size===2&&index===1?partner(ticket):ticket
     halls=ticketRounds(deck,size)
     if(!Number.isInteger(ticket)||!Number.isInteger(index)||!halls[hall]?.[index])return playerTickets()
     p={size,manual,hall,index,id:(params.get('game')||'manual').replace(/[^\w-]/g,'')}

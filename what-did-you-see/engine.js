@@ -29,21 +29,18 @@ export function programFor(pack) {
 }
 
 export const partner=i=>i%2===0?i+1:i-1
-export const activeTicket=game=>game.size===2&&game.index===2?partner(game.hall):game.hall
+export const activeTicket=game=>game.size===2&&game.index===1?partner(game.hall):game.hall
 
-// A paired turn uses two questions from the chosen ticket and one from its partner.
+export const questionsPerTeam=2
+
+// A paired turn takes Q1 from the chosen ticket and Q2 from its partner.
 export function ticketRounds(deck,size) {
   if(size===1)return deck
-  return deck.map(([first,second],i)=>[first,second,deck[partner(i)][0]])
+  return deck.map(([first],i)=>[first,deck[partner(i)][1]])
 }
 
-// The registration slot determines the quota, regardless of the ladder order.
-export function quota(halls,seat) {
-  return halls.map(row=>row.length).sort((a,b)=>b-a)[seat]
-}
 export function canPick(game,halls,i) {
-  return game.stage==='halls' && Number.isInteger(i) && !game.used.includes(i)
-    && halls[i]?.length===quota(halls,game.draw.order[game.turn])
+  return game.stage==='halls' && Number.isInteger(i) && !!halls[i] && !game.used.includes(i)
 }
 export function reserve(game,halls) {
   if(!canPick(game,halls,game.picked))return false
@@ -61,7 +58,7 @@ export function validate(pack, groups, teams) {
   if (new Set(teams.map(name => name.trim().toLowerCase())).size !== teams.length) return '조 이름을 서로 다르게 적어 줘.'
   const ids = groups.flat()
   if (groups.length < teams.length) return `한 조에 티켓 한 장씩 필요해. 지금은 티켓이 ${groups.length}장뿐이야.`
-  if (groups.length !== 6 || groups.some(row => row.length < 2 || row.length > 3) ||
+  if (groups.length !== 6 || groups.some(row => row.length !== questionsPerTeam) ||
     ids.length !== Object.keys(pack.questions).length || new Set(ids).size !== ids.length ||
     ids.some(id => !roles.every(role => pack.questions[id]?.clues?.[role]?.src))) return '문제와 사진 구성을 확인해 줘.'
   return ''
@@ -101,15 +98,14 @@ export function newGame(teams = ['1조','2조','3조'], size = 2) {
   return {id: Date.now().toString(36), stage: 'setup', size, teams, turn: 0, used: [], hall: null, index: 0, marks: {}, hidden: false}
 }
 
-export function standings(game,halls) {
+export function standings(game) {
   const entries = Object.values(game.marks)
   const table = game.teams.map((name, seat) => {
     const records = entries.filter(r => r.seat === seat)
-    const limit = quota(halls,seat)
     const score = records.filter(r => r.correct).length
-    return {seat, name, total: records.length, score, limit, rate: score / limit}
-  }).sort((a,b) => b.rate - a.rate)
-  return table.map(r => ({...r, rank: table.findIndex(other => other.rate === r.rate) + 1}))
+    return {seat, name, total: records.length, score, limit:questionsPerTeam}
+  }).sort((a,b) => b.score - a.score)
+  return table.map(r => ({...r, rank: table.findIndex(other => other.score === r.score) + 1}))
 }
 
 export function advance(game, halls) {

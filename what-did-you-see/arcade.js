@@ -178,17 +178,16 @@ export function ticketBadge(i,question,total) {
   return `<span class="film-badge" style="${style}"><i>${sign}</i><b>${name}</b>${total?`<span>${question} / ${total}</span>`:''}</span>`
 }
 
-export function ticketRack(groups,used=[],selected=null,available=()=>true) {
+export function ticketRack(groups,used=[],selected=null) {
   return `<div class="tickets ${groups.length>3?'six':''}">${groups.map((group,i)=>{
     const taken=used.includes(i)
-    const waiting=!taken&&!available(i)
     const {name,style,sign}=ticketInfo(i)
-    return `<button class="ticket ${taken?'taken':waiting?'waiting':''} ${i===selected?'chosen':''}" data-act="pick" data-val="${i}" style="--i:${i};${style}" aria-pressed="${i===selected}" ${taken||waiting?'disabled':''}>
+    return `<button class="ticket ${taken?'taken':''} ${i===selected?'chosen':''}" data-act="pick" data-val="${i}" style="--i:${i};${style}" aria-pressed="${i===selected}" ${taken?'disabled':''}>
       <span class="stub">
         <span class="print">${sign}<strong>${name}</strong></span>
         <span class="type-line"><i></i>${group.length}문제<i></i></span>
       </span>
-      <span class="tear"><i></i><b>${taken?'사용 완료':waiting?'대기 중':'사용 가능'}</b></span>
+      <span class="tear"><i></i><b>${taken?'사용 완료':'사용 가능'}</b></span>
       <span class="punch">${icon('check')}</span>
     </button>`
   }).join('')}</div>`

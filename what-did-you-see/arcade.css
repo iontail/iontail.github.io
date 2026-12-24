@@ -196,9 +196,7 @@
 .team-inputs input{border:2px solid #8293ad;box-shadow:inset 0 3px #e2e7f4;font-size:clamp(17px,1.44vw,23px);padding:.42em .72em;min-height:44px;font-weight:800}
 .team-inputs input:focus-visible{outline:2px solid #2d63e5;outline-offset:0;border-color:#2d63e5}
 .team-inputs .friend{width:clamp(32px,3.1vw,55px);filter:drop-shadow(0 3px #263464)}
-.team-quota{flex:none;min-width:4.3em;padding:.47em .4em .56em;text-align:center;clip-path:var(--cut);background:#ffdc6b;box-shadow:inset 0 -3px #e8ac36;font:700 clamp(13px,1.15vw,18px)/1.1 var(--pixel)}
-.team-quota[data-limit="2"]{background:#b4e1ff;box-shadow:inset 0 -3px #6d99de}
-.count-line .rank-rule{margin-left:auto;font:800 clamp(12px,1.1vw,17px)/1.2 Screen,sans-serif;letter-spacing:-.04em;color:#405887}
+.team-quota{flex:none;min-width:4.3em;padding:.47em .4em .56em;text-align:center;clip-path:var(--cut);background:#b4e1ff;box-shadow:inset 0 -3px #6d99de;font:700 clamp(13px,1.15vw,18px)/1.1 var(--pixel)}
 .team-inputs button{font-size:16px;margin-inline:-6px;flex:none}
 .team-inputs button .icon{width:18px}
 .roll .btn.minor,dialog:not(.scoreboard) .btn.minor,.pass .btn{--fill:#dce8ff;--lit:#fff;--side:#8da4cc;color:#102455}
@@ -255,7 +253,7 @@
   .setup:has(.team-inputs>div:nth-child(5)) .marquee-art{display:none}
 }
 @media(max-width:370px){
-  .count-line .rank-rule{max-width:5.4em;text-align:right;word-break:keep-all}.roll{padding-inline:12px}.count-line{gap:6px;font-size:14px}
+  .roll{padding-inline:12px}.count-line{gap:6px;font-size:14px}
   .register-title h1{font-size:30px}
   .team-inputs>div{gap:9px}
   .team-inputs .friend{width:28px}
@@ -305,8 +303,6 @@ body:has(.transfer .dot-load.on) .ticket{animation-play-state:paused}
 .punch{position:absolute;right:4%;top:-9%;width:12.5%;aspect-ratio:1;display:none;background:#fff9e6;color:#0e3f89;clip-path:var(--cut);font-size:clamp(22px,2.5vw,38px);box-shadow:inset 0 -5px 0 #9bb8ec}
 .ticket.chosen .punch{display:grid;place-items:center;animation:land .3s var(--ease)}
 .tickets.tearing .punch{display:none}
-.ticket.waiting{opacity:.57;filter:saturate(.6);cursor:default}
-.ticket.waiting .tear i{background:linear-gradient(90deg,transparent 12%,currentColor 12% 40%,transparent 40% 60%,currentColor 60% 88%,transparent 88%);width:38%;height:32%}
 .ticket.taken{filter:grayscale(1);opacity:.52}
 .ticket.taken .tear i{background:linear-gradient(45deg,transparent 44%,currentColor 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,currentColor 44% 56%,transparent 56%);aspect-ratio:1;height:auto}
 .ticket:focus-visible,.ticket.chosen{outline:none;transform:translateY(-7px);filter:drop-shadow(0 0 4px var(--film)) drop-shadow(0 7px 0 #050a19)}
