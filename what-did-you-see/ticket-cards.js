@@ -1,6 +1,5 @@
 import {ticketInfo,ticketCount,badgeIcon} from './arcade.js'
 import {icon} from './pixels.js'
-import {readTicketPin} from './access.js'
 
 const hint='티켓을 누르면 번호가 10초 동안 보여.'
 function card(i) {
@@ -12,7 +11,7 @@ function card(i) {
   </button>`
 }
 
-export function ticketCards(answers,controls) {
+export function ticketCards(readPin,controls) {
   const panel=document.createElement('dialog')
   panel.id='ticket-cards'
   panel.setAttribute('aria-labelledby','cards-name')
@@ -42,7 +41,7 @@ export function ticketCards(answers,controls) {
     button.setAttribute('aria-pressed','true')
     action.textContent='확인 중'
     try {
-      const pin=await readTicketPin(answers,button.dataset.shape)
+      const pin=await readPin(button.dataset.shape)
       if(current!==selection||!panel.open||!panel.isConnected)return
       button.querySelector('.card-pin').textContent=pin
       action.innerHTML=icon('hide')+'가리기'

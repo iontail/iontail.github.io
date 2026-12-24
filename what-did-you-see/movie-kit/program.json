@@ -1,32 +1,59 @@
 {
-  "version": 1,
+  "version": 3,
   "category": {
     "id": "movie",
     "label": "영화"
   },
   "sections": [
     {
-      "id": "h1",
-      "label": "1관",
+      "id": "star",
+      "label": "별 티켓",
       "questions": [
         "m01",
-        "m02"
+        "m08",
+        "m14"
       ]
     },
     {
-      "id": "h2",
-      "label": "2관",
+      "id": "heart",
+      "label": "하트 티켓",
+      "questions": [
+        "m02",
+        "m12",
+        "m07"
+      ]
+    },
+    {
+      "id": "clover",
+      "label": "클로버 티켓",
       "questions": [
         "m03",
-        "m04"
+        "m15",
+        "m10"
       ]
     },
     {
-      "id": "h3",
-      "label": "3관",
+      "id": "bolt",
+      "label": "번개 티켓",
+      "questions": [
+        "m04",
+        "m09"
+      ]
+    },
+    {
+      "id": "moon",
+      "label": "달 티켓",
       "questions": [
         "m05",
-        "m06"
+        "m13"
+      ]
+    },
+    {
+      "id": "sun",
+      "label": "해 티켓",
+      "questions": [
+        "m06",
+        "m11"
       ]
     }
   ],
@@ -34,20 +61,20 @@
     "m01": {
       "clues": {
         "A": {
-          "src": "images/m01/A.jpg",
-          "alt": "빙판 위에서 연기하는 피겨 선수"
+          "src": "images/m01/A-2.jpg",
+          "alt": "붉은 옷을 입은 공주가 보이는 애니메이션 포스터"
         },
         "B": {
-          "src": "images/m01/B.jpg",
-          "alt": "눈길에서 썰매를 끄는 순록"
+          "src": "images/m01/B-2.webp",
+          "alt": "커다란 뿔이 달린 순록"
         },
         "C": {
-          "src": "images/m01/C.jpg",
-          "alt": "눈사람의 당근 코에 매달린 작은 동물"
+          "src": "images/m01/C-2.jpg",
+          "alt": "두 자매가 등장하는 장화홍련전 책 표지"
         },
         "D": {
-          "src": "images/m01/D.jpg",
-          "alt": "‘쌍둥이의 가출’이라는 책 표지에 그려진 두 아이"
+          "src": "images/m01/D-2.webp",
+          "alt": "눈밭에 세운 빨간 목도리의 눈사람"
         }
       }
     },
@@ -74,20 +101,20 @@
     "m03": {
       "clues": {
         "A": {
-          "src": "images/m03/A.jpg",
-          "alt": "밤하늘에서 내리치는 번개"
+          "src": "images/m03/A-2.webp",
+          "alt": "뾰족한 탑이 있는 큰 성"
         },
         "B": {
-          "src": "images/m03/B.png",
-          "alt": "숲속의 높은 성"
+          "src": "images/m03/B-2.webp",
+          "alt": "도시 위 하늘에 친 번개"
         },
         "C": {
-          "src": "images/m03/C.jpg",
-          "alt": "눈밭 위로 날개를 펼친 흰올빼미"
+          "src": "images/m03/C-2.jpg",
+          "alt": "지팡이를 짚은 할머니"
         },
         "D": {
-          "src": "images/m03/D.png",
-          "alt": "커다란 고깔모자와 망토를 쓴 인물이 그려진 책 표지"
+          "src": "images/m03/D-2.jpg",
+          "alt": "주황색 빗자루로 바닥을 쓰는 모습"
         }
       }
     },
@@ -134,20 +161,200 @@
     "m06": {
       "clues": {
         "A": {
-          "src": "images/m06/A.jpg",
-          "alt": "큰 방패를 들고 늘어선 사람들"
+          "src": "images/m06/A-2.jpg",
+          "alt": "활시위를 당기는 양궁 선수"
         },
         "B": {
-          "src": "images/m06/B.jpg",
-          "alt": "외계 생명체를 마주 보는 아이"
+          "src": "images/m06/B-2.jpg",
+          "alt": "검은 옷을 입은 첩보원들이 나온 영화 포스터"
         },
         "C": {
-          "src": "images/m06/C.png",
-          "alt": "가운데로 주먹을 모은 사람들"
+          "src": "images/m06/C-2.jpg",
+          "alt": "망치로 작업하는 대장장이"
         },
         "D": {
-          "src": "images/m06/D.jpg",
-          "alt": "무늬가 선명한 소고기"
+          "src": "images/m06/D-2.webp",
+          "alt": "커다란 방패를 들고 모인 병사들"
+        }
+      }
+    },
+    "m07": {
+      "clues": {
+        "A": {
+          "src": "images/m07/A.webp",
+          "alt": "숲에 서 있는 멧돼지"
+        },
+        "B": {
+          "src": "images/m07/B.webp",
+          "alt": "칼을 찬 옛 무사들의 흑백사진"
+        },
+        "C": {
+          "src": "images/m07/C.jpg",
+          "alt": "불길에 휩싸인 집"
+        },
+        "D": {
+          "src": "images/m07/D.jpg",
+          "alt": "밤하늘에 번쩍이는 번개"
+        }
+      }
+    },
+    "m08": {
+      "clues": {
+        "A": {
+          "src": "images/m08/A.jpg",
+          "alt": "여러 가지 분재용 도구"
+        },
+        "B": {
+          "src": "images/m08/B.jpg",
+          "alt": "건물 벽에 달린 빨간 문"
+        },
+        "C": {
+          "src": "images/m08/C.jpg",
+          "alt": "하늘을 나는 구조 헬리콥터"
+        },
+        "D": {
+          "src": "images/m08/D.jpg",
+          "alt": "장미꽃을 물고 있는 새끼 고양이"
+        }
+      }
+    },
+    "m09": {
+      "clues": {
+        "A": {
+          "src": "images/m09/A.jpg",
+          "alt": "빨간 나비넥타이를 맨 사람"
+        },
+        "B": {
+          "src": "images/m09/B.jpg",
+          "alt": "검은 뿔테 안경을 쓴 사람"
+        },
+        "C": {
+          "src": "images/m09/C.jpg",
+          "alt": "은색 손목시계"
+        },
+        "D": {
+          "src": "images/m09/D.jpg",
+          "alt": "빨간 바퀴가 달린 스케이트보드"
+        }
+      }
+    },
+    "m10": {
+      "clues": {
+        "A": {
+          "src": "images/m10/A.jpg",
+          "alt": "함께 바이올린을 연주하는 어린이들"
+        },
+        "B": {
+          "src": "images/m10/B.jpg",
+          "alt": "길게 목을 뻗은 공룡과 육식 공룡"
+        },
+        "C": {
+          "src": "images/m10/C.jpg",
+          "alt": "들판의 타조 두 마리"
+        },
+        "D": {
+          "src": "images/m10/D.jpg",
+          "alt": "별에서 온 그대 드라마 포스터"
+        }
+      }
+    },
+    "m11": {
+      "clues": {
+        "A": {
+          "src": "images/m11/A.png",
+          "alt": "흰 민소매 옷을 입은 무대 위 남자"
+        },
+        "B": {
+          "src": "images/m11/B.jpg",
+          "alt": "밀짚모자를 쓴 사람"
+        },
+        "C": {
+          "src": "images/m11/C.jpg",
+          "alt": "바다를 항해하는 커다란 배"
+        },
+        "D": {
+          "src": "images/m11/D.webp",
+          "alt": "한데 모아 놓은 여러 가지 과일"
+        }
+      }
+    },
+    "m12": {
+      "clues": {
+        "A": {
+          "src": "images/m12/A.jpg",
+          "alt": "나무에 매달린 나무늘보"
+        },
+        "B": {
+          "src": "images/m12/B.jpg",
+          "alt": "들판에 있는 토끼"
+        },
+        "C": {
+          "src": "images/m12/C.webp",
+          "alt": "눈밭을 걷는 표범"
+        },
+        "D": {
+          "src": "images/m12/D.jpg",
+          "alt": "고개를 기울인 붉은여우"
+        }
+      }
+    },
+    "m13": {
+      "clues": {
+        "A": {
+          "src": "images/m13/A.jpg",
+          "alt": "회색 조약돌 다섯 개"
+        },
+        "B": {
+          "src": "images/m13/B.webp",
+          "alt": "긴 귀가 달린 토끼 인형"
+        },
+        "C": {
+          "src": "images/m13/C.avif",
+          "alt": "하얀 강아지"
+        },
+        "D": {
+          "src": "images/m13/D.webp",
+          "alt": "변신 영웅의 초록색 슈트와 빨간 눈"
+        }
+      }
+    },
+    "m14": {
+      "clues": {
+        "A": {
+          "src": "images/m14/A.jpg",
+          "alt": "회색과 흰색 털이 있는 고양이"
+        },
+        "B": {
+          "src": "images/m14/B.jpg",
+          "alt": "줄무늬 다람쥐"
+        },
+        "C": {
+          "src": "images/m14/C.jpg",
+          "alt": "두 발을 모은 햄스터"
+        },
+        "D": {
+          "src": "images/m14/D.webp",
+          "alt": "풀밭에 모여 있는 토끼들"
+        }
+      }
+    },
+    "m15": {
+      "clues": {
+        "A": {
+          "src": "images/m15/A.jpg",
+          "alt": "돼지 곁에 앉은 남자"
+        },
+        "B": {
+          "src": "images/m15/B.jpg",
+          "alt": "모자를 쓴 카우보이 두 명"
+        },
+        "C": {
+          "src": "images/m15/C.jpg",
+          "alt": "우주복을 입은 우주 비행사"
+        },
+        "D": {
+          "src": "images/m15/D.png",
+          "alt": "입을 크게 벌린 티라노사우루스"
         }
       }
     }
